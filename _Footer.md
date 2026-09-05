@@ -1,2 +1,1 @@
----
-*LIFE-XP Challenge Wiki — Создано с любовью для хардкорщиков Minecraft 1.21.1.*
+*LIFE-XP Challenge — by [Heysh1n](https://github.com/Heysh1n)*
