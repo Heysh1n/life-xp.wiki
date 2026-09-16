@@ -1,7 +1,7 @@
 # 🌟 LIFE-XP Challenge — Wiki
 
 > **Version:** 1.6.1  
-> **Minecraft:** 1.21.2  
+> **Minecraft:** 1.21.1, 26.2 
 > **Platforms:** Fabric & NeoForge (Architectury)  
 > **Java:** 21+  
 > **Dependencies:** Architectury API, YetAnotherConfigLib (YACL) v3  
@@ -45,7 +45,7 @@ Version 1.6.1 brings full Minecraft 1.21.2 compatibility, UI polish, and beautif
 
 ### Requirements
 
-* **Minecraft:** `1.21.2`
+* **Minecraft:** `1.21.1` and `1.21.2 (26.2)`
 * **Java:** `21` or newer
 
 ### Fabric

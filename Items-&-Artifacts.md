@@ -12,21 +12,7 @@ The **Shield Core** is a crafting ingredient used exclusively for brewing XP-Shi
 
 The Shield Core is crafted on a standard Crafting Table:
 
-```
-[ Ender Eye ]  [ Amethyst Shard ]  [ Ender Eye ]
-[  Amethyst ]  [Dynamic XP Bottle] [  Amethyst ]
-[ Echo Shard]  [   Blaze Rod    ]  [ Echo Shard]
-```
-
-**Shaped recipe grid:**
-
-| Slot | Ingredient |
-|:----:|-----------|
-| Top-left, Top-right | Ender Eye |
-| Top-center, Middle-left, Middle-right | Amethyst Shard |
-| Center | Dynamic XP Bottle |
-| Bottom-left, Bottom-right | Echo Shard |
-| Bottom-center | Blaze Rod |
+![Shield Core Recipe](.assets/crafts/shield_core.png)
 
 **Yields:** 1× Shield Core
 
@@ -52,6 +38,10 @@ See [Mechanics & Combat — XP-Shield Alchemy](Mechanics-&-Combat#xp-shield-alch
 ## Life Bottle
 
 The **Life Bottle** is a reusable item that **preserves your entire inventory upon death**, including cases where you fall into the End Void.
+
+### Crafting Recipe
+
+![Life Bottle Recipe](.assets/crafts/life_bottle.png)
 
 ### How It Works
 
@@ -93,6 +83,9 @@ The **Life Bottle** is a reusable item that **preserves your entire inventory up
 The **Dynamic XP Bottle** is a portable XP storage device. It allows players to safely bank experience points in item form, protecting them from death penalties.
 
 ### Usage
+
+![Dynamic XP Bottle](.assets/gifs/dynamic_xp_bottle.gif)
+
 
 **Storing XP (Shift + Right Click — hold):**
 
