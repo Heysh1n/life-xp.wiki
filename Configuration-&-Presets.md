@@ -33,15 +33,15 @@ The preset lock exists to prevent players from gaming the difficulty system — 
 
 ## Preset Comparison Table
 
-LIFE-XP ships with 6 built-in presets. Each preset configures the level cap, death tax, fog behavior, Kill Streak availability, and all 15 attribute scaling curves.
+LIFE-XP ships with 6 built-in presets. Each preset configures the level cap, death tax, visual peril behavior, Kill Streak availability, and all 15 attribute scaling curves.
 
-| Preset | Level Cap | Death Tax | Fog | Kill Streaks | Playstyle |
+| Preset | Level Cap | Death Tax | Visual Peril (Vignette & Ash) | Kill Streaks | Playstyle |
 |--------|:---------:|:---------:|:---:|:------------:|-----------|
-| **`core`** | 1,000 | 50% | ✅ Dense → Clear | ✅ Enabled | The definitive LIFE-XP experience. Start at 1 HP with heavy fog, build toward 32 HP and expanded reach. Balanced risk and reward. |
-| **`core_no_streaks`** | 1,000 | 50% | ✅ Dense → Clear | ❌ Disabled | Identical to `core` but without Kill Streak XP bonuses. Pure level grinding without combat multipliers. |
-| **`purist`** | 1,000 | 100% | ❌ Off | ❌ Disabled | Clean vanilla visibility with no fog, no streak bonuses, and **full XP wipe on death**. Maximum stakes, no gimmicks. |
-| **`vanilla_plus`** | 500 | 50% | ❌ Off | ✅ Enabled | A gentler curve with halved level cap and no fog. Attribute bonuses are roughly 60% of `core` values. Good for modpacks. |
-| **`real_hardcore`** | 10,000 | 20% | ✅ Extreme | ✅ Enabled | Extreme long-term grind. Start at 1 HP with near-zero visibility. Even max level only restores vanilla-level stats. For masochists. |
+| **`core`** | 1,000 | 50% | ✅ Active (<50% XP Vignette, <10% Ash) | ✅ Enabled | The definitive LIFE-XP experience. Start at 1 HP with heavy visual peril at low levels, build toward 32 HP and expanded reach. Balanced risk and reward. |
+| **`core_no_streaks`** | 1,000 | 50% | ✅ Active (<50% XP Vignette, <10% Ash) | ❌ Disabled | Identical to `core` but without Kill Streak XP bonuses. Pure level grinding without combat multipliers. |
+| **`purist`** | 1,000 | 100% | ❌ Off | ❌ Disabled | Clean vanilla visibility with no visual peril, no streak bonuses, and **full XP wipe on death**. Maximum stakes, no gimmicks. |
+| **`vanilla_plus`** | 500 | 50% | ❌ Off | ✅ Enabled | A gentler curve with halved level cap and no visual peril. Attribute bonuses are roughly 60% of `core` values. Good for modpacks. |
+| **`real_hardcore`** | 10,000 | 20% | ✅ Active (<50% XP Vignette, <10% Ash) | ✅ Enabled | Extreme long-term grind. Start at 1 HP with near-zero visibility. Even max level only restores vanilla-level stats. For masochists. |
 | **`baby_mode`** | 200 | 80% | ❌ Off | ✅ Enabled | Positive-only scaling. You start at vanilla stats and grow stronger. No debuffs at low levels. High death tax to compensate. |
 
 ### Preset Details
@@ -52,7 +52,7 @@ The flagship preset. Designed for hardcore survival servers.
 
 - **Health:** 1.0 HP at level 0 → 12.0 HP at mid → 32.0 HP at max
 - **Movement:** Slightly slowed at start, slightly faster at max
-- **Fog:** Starts at 4-block visibility, clears to 200 blocks at max level
+- **Visual Peril:** Active vignette and ash at low XP.
 - **Death Tax:** 50% base (reduced to 5% for boss kills, up to 100% for clumsy deaths)
 
 #### `core_no_streaks` — Core Without Kill Streaks
@@ -62,7 +62,7 @@ Identical to `core` in every way, except `enableKillStreak` is set to `false`. M
 #### `purist` — Clean Hardcore
 
 Inherits `core` attribute curves but removes all "extra" mechanics:
-- **Fog:** Completely disabled
+- **Visual Peril:** Disabled.
 - **Kill Streaks:** Disabled
 - **Death Tax:** 100% (full wipe on any death)
 
@@ -73,7 +73,7 @@ This preset is for players who want pure attribute scaling without visual effect
 A softer introduction to LIFE-XP:
 - **Level Cap:** 500 (reachable in a standard playthrough)
 - **Health:** 6.0 HP at level 0 → 24.0 HP at max (never drops below 3 hearts)
-- **Fog:** Disabled
+- **Visual Peril:** Disabled.
 - **All debuffs:** Minimal or zero at level 0
 
 #### `real_hardcore` — Extreme Grind
@@ -81,7 +81,7 @@ A softer introduction to LIFE-XP:
 For servers that want a multi-month progression arc:
 - **Level Cap:** 10,000
 - **Health:** Starts at 1.0 HP, reaches only 20.0 HP at max (vanilla baseline)
-- **Fog:** 3-block start visibility
+- **Visual Peril:** Active vignette and ash at low XP.
 - **Death Tax:** Only 20% base — because reaching high levels already takes enormous effort
 
 #### `baby_mode` — Casual Positive Scaling
@@ -123,7 +123,7 @@ LIFE-XP includes an in-game configuration GUI powered by **YetAnotherConfigLib (
 
 | Setting | Config Key | Default | Description |
 |---------|-----------|:-------:|-------------|
-| Disable Fog | `disableFog` | `false` | Completely disables the custom atmospheric fog effect. Useful for shader pack compatibility (Iris, OptiFine, etc.) where dual fog sources cause visual artifacts. |
+| Disable Visual Peril | `disableVisualPeril` | `false` | Completely disables the custom vignette and ash particles at low health/XP. |
 | Show HUD Bubbles | `showHudBubbles` | `true` | Toggles the 10-orb progress indicator above the hunger bar. The vanilla level number color change is always active regardless of this setting. |
 | Lock Preset After Selection | `lockPresetAfterSelection` | `true` | When enabled, prevents changing the difficulty preset once one has been chosen (via GUI or command). |
 | Enable Kill Streaks | `enableKillStreak` | `true` | Globally enables or disables the Kill Streak XP multiplier system. |
@@ -134,7 +134,7 @@ The full config file is auto-generated at first launch and stored as `config/lif
 
 - **Level Cap** (`maxLevel`): The maximum progression level. Attribute scaling normalizes to this value.
 - **Death XP Tax** (`deathXpTax`): Base percentage of XP lost on death (before Smart Death Tax modifiers).
-- **Fog Parameters** (`enableCustomFog`, `fogStartDistance`, `fogMidDistance`, `fogEndDistance`): Controls dynamic fog density from level 0 to max level.
+- **Visual Peril Parameters** (`disableVisualPeril`): Controls dynamic vignette and ash particles.
 - **Attribute Nodes**: Each of the 15 supported attributes has `startValue`, `midValue`, and `endValue` fields, plus an optional `formulaMode` for power-curve scaling.
 
 > **Tip:** You can export a snapshot of all current config values to a preset JSON file using `/lifexp export-preset`. This is useful for sharing custom configurations between servers.
@@ -149,14 +149,10 @@ The full config file is auto-generated at first launch and stored as `config/lif
 {
   "maxLevel": 1000,
   "deathXpTax": 0.5,
-  "enableCustomFog": true,
-  "fogStartDistance": 4.0,
-  "fogMidDistance": 40.0,
-  "fogEndDistance": 200.0,
   "lockPresetAfterSelection": true,
   "enableKillStreak": true,
   "showHudBubbles": true,
-  "disableFog": false,
+  "disableVisualPeril": false,
   "attributes": {
     "max_health": {
       "startValue": -19.0,

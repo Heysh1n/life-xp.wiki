@@ -1,10 +1,10 @@
-# LIFE-XP 1.4.1 Developer Internals
+# LIFE-XP 1.6.1 Developer Internals
 
 > Status: internal developer reference  
 > Scope: multi-loader architecture, mixin pipeline, networking, and attribute lifecycle  
-> Runtime baseline: Minecraft 1.21.1, Java 21, Architectury Loom 1.7.435
+> Runtime baseline: Minecraft 1.21.2 (26.2), Java 25, Architectury Loom
 
-This document describes the internal engineering architecture and bytecode injection pipelines powering **LIFE-XP Challenge** version 1.4.1. It is intended for contributors and maintainers working on cross-platform features, networking payloads, or attribute pipelines.
+This document describes the internal engineering architecture and bytecode injection pipelines powering **LIFE-XP Challenge** version 1.6.1. It is intended for contributors and maintainers working on cross-platform features, networking payloads, or attribute pipelines.
 
 ---
 
@@ -83,7 +83,7 @@ player.setHealth(remainingHealth)
 
 ## 3. Client-Server Networking Protocol
 
-To maintain cross-platform network parity, the mod leverages Architectury's `NetworkManager` backed by Minecraft 1.21.1's `RegistryFriendlyByteBuf`.
+To maintain cross-platform network parity, the mod leverages Architectury's `NetworkManager` backed by Minecraft 26.2's `RegistryFriendlyByteBuf`.
 
 ### S2C Streak Synchronization (`life_xp_challenge:sync_streak`)
 
@@ -98,6 +98,14 @@ To maintain cross-platform network parity, the mod leverages Architectury's `Net
   2. `KillStreakService.resetStreak`: Sent when a player dies or respawns.
 
 Client handler queues an update into `Minecraft.getInstance()` main thread, mutating `KillStreakService.setClientStreak(streak)` for rendering by `LifeXpHudOverlay`.
+
+
+### C2S One-Shot ESC Resync (`life_xp_challenge:force_sync_attributes`)
+
+* **Channel ID:** `ResourceLocation.fromNamespaceAndPath("life_xp_challenge", "force_sync_attributes")`
+* **Direction:** Client to Server (C2S)
+* **Function:** A crucial fix for vanilla attribute desync. The client intercepts `ClientGuiEvent.SET_SCREEN` to detect when `PauseScreen` is opened (ESC key). It fires this one-shot payload to the server.
+* **Server Response:** The server instantly invokes `AttributeService.recalculate(player, true)` bypassing the standard tick-cache, and pushes a `ClientboundUpdateAttributesPacket` directly back to the client. This guarantees `generic.max_health` and other attributes don't visually "stick" when pausing the game.
 
 ---
 
@@ -132,3 +140,14 @@ ClientGuiEvent.RENDER_HUD.register((guiGraphics, deltaTracker) -> {
 
 * **Culling Checks:** Bails out immediately if `mc.player == null`, `mc.options.hideGui` (`F1`), or `mc.gui.getDebugOverlay().showDebugScreen()` (`F3`).
 * **Visual Styling:** Uses semi-transparent alpha background (`0xAA000000`), smooth color interpolation for the level bar, and dynamic action status badges.
+
+---
+
+## 6. Item Data Components (1.21.2)
+
+With the removal of classic item NBT in modern Minecraft, LIFE-XP relies on the new Data Component system for its custom items:
+
+* **`Dynamic XP Bottle` (`stored_xp`)**: Uses a custom `DataComponentType<Integer>` to store the exact amount of experience siphoned by the player.
+* **`Life Bottle` (Durability)**: Relies on the vanilla `DataComponents.DAMAGE` component to track its 3 uses before breaking.
+
+This approach guarantees safe serialization and compatibility with the 26.2 ecosystem.
