@@ -18,11 +18,11 @@ In vanilla Minecraft, experience is a disposable currency for enchanting. LIFE-X
 
 ### What's New in 1.6.1
 
-Version 1.6.1 brings full Minecraft 1.21.2 compatibility, UI polish, and beautiful new server-wide progression announcements.
+Version 1.6.1 brings full Minecraft 26.2 compatibility, UI polish, and beautiful new server-wide progression announcements.
 
 | Area | Change |
 |------|--------|
-| ✨ **Minecraft 1.21.2 Support** | Full compatibility with snapshot 26.2 and the latest Java 25 ecosystem. Data-driven item definitions are now fully utilized. |
+| ✨ **Minecraft 26.2 Support** | Full compatibility with snapshot 26.2 and the latest Java 25 ecosystem. Data-driven item definitions are now fully utilized. |
 | 🎮 **Interactive Status Command** | `/lifexp status` is now fully paginated and interactive! Navigate pages with clickable arrows, view clean localized attribute names, and hover over them for detailed scaling info. |
 | 🏆 **Redesigned Milestones** | Achieving 10%, 50%, and 100% of the level cap now broadcasts beautiful gradient-colored announcements to the whole server and plays custom triumph sounds on the client. |
 | 🔮 **Data-Driven Enchantments** | Added two custom enchantments: **XP Harvester** (bonus XP from crops/ores) and **Anomaly Angler** (fish up Life Bottles and Dynamic XP Bottles). |
@@ -46,19 +46,19 @@ Version 1.6.1 brings full Minecraft 1.21.2 compatibility, UI polish, and beautif
 
 ### Requirements
 
-* **Minecraft:** `1.21.1` and `1.21.2 (26.2)`
-* **Java:** `25` or newer
+* **Minecraft:** `1.21.1` and `26.2`
+* **Java:** `21` or newer
 
 ### Fabric
 
-1. Install [Fabric Loader](https://fabricmc.net/use/installer/) for Minecraft 1.21.2.
+1. Install [Fabric Loader](https://fabricmc.net/use/installer/) for Minecraft 26.2.
 2. Download [Fabric API](https://modrinth.com/mod/fabric-api), [Architectury API (Fabric)](https://modrinth.com/mod/architectury-api), and [YACL v3 (Fabric)](https://modrinth.com/mod/yacl).
 3. Drop all JARs plus `life-xp-challenge-fabric-1.6.1.jar` into `.minecraft/mods/`.
 4. *(Optional)* Install [JEI](https://modrinth.com/mod/jei) or [EMI](https://modrinth.com/mod/emi) for in-game recipe browsing.
 
 ### NeoForge
 
-1. Install [NeoForge](https://neoforged.net/) for Minecraft 1.21.2.
+1. Install [NeoForge](https://neoforged.net/) for Minecraft 26.2.
 2. Download [Architectury API (NeoForge)](https://modrinth.com/mod/architectury-api) and [YACL v3 (NeoForge)](https://modrinth.com/mod/yacl).
 3. Drop all JARs plus `life-xp-challenge-neoforge-1.6.1.jar` into `.minecraft/mods/`.
 4. *(Optional)* Install [JEI](https://modrinth.com/mod/jei) or [EMI](https://modrinth.com/mod/emi) for in-game recipe browsing.

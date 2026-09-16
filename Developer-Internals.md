@@ -2,7 +2,7 @@
 
 > Status: internal developer reference  
 > Scope: multi-loader architecture, mixin pipeline, networking, and attribute lifecycle  
-> Runtime baseline: Minecraft 1.21.2 (26.2), Java 25, Architectury Loom
+> Runtime baseline: Minecraft 26.2, Java 25, Architectury Loom
 
 This document describes the internal engineering architecture and bytecode injection pipelines powering **LIFE-XP Challenge** version 1.6.1. It is intended for contributors and maintainers working on cross-platform features, networking payloads, or attribute pipelines.
 
@@ -143,7 +143,7 @@ ClientGuiEvent.RENDER_HUD.register((guiGraphics, deltaTracker) -> {
 
 ---
 
-## 6. Item Data Components (1.21.2)
+## 6. Item Data Components (26.2)
 
 With the removal of classic item NBT in modern Minecraft, LIFE-XP relies on the new Data Component system for its custom items:
 
