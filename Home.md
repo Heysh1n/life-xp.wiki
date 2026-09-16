@@ -1,8 +1,7 @@
 # 🌟 LIFE-XP Challenge — Wiki
 
 > **Version:** 1.6.1  
-> **Minecraft:** 1.21.1, 26.2 
-
+> **Minecraft:** 1.21.1, 26.2  
 > **Platforms:** Fabric & NeoForge (Architectury)  
 > **Java:** 25+  
 > **Dependencies:** Architectury API, YetAnotherConfigLib (YACL) v3  
