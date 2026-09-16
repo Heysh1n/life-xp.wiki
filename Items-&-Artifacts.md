@@ -84,6 +84,7 @@ The **Life Bottle** is a reusable item that **preserves your entire inventory up
 
 - **Default view:** Item name only
 - **Hold Shift:** Displays usage instructions — "Saves inventory upon death. Shift + Right Click: equip items back"
+- **Durability Indicator (v1.6.1+):** The vanilla durability bar is hidden. Instead, a custom dynamic text indicator shows remaining uses in green (3), yellow (2), or red (1) (Traffic Light system).
 
 ---
 

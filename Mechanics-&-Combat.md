@@ -207,3 +207,29 @@ LIFE-XP 1.5.0 includes a native JEI/EMI plugin (`LifeXpJeiPlugin`) that register
 - **Brewing recipes** for the complete XP-Shield potion tree — all 4 base tiers plus Splash and Lingering variants (12 recipes total), displayed as a navigable dependency chain.
 
 No additional configuration is required. The plugin activates automatically when JEI or EMI is present.
+
+
+## Data-Driven Enchantments
+
+Version 1.6.1 introduces two custom enchantments, built using the new Minecraft 1.21 data-driven enchantment system, to help you acquire XP and artifacts faster.
+
+### XP Harvester
+
+**Max Level:** III  
+**Applicable Items:** Pickaxes, Hoes (enchanting table compatible)
+
+The XP Harvester enchantment acts as a multiplier for non-mob experience sources:
+- **Crops:** Breaking fully mature crops drops 1-2 Experience Orbs.
+- **Vanilla Ores:** Mining Iron, Copper, Gold, Lapis, Redstone, or Diamond ores yields scaled bonus experience based on the enchantment level (`level * 2` to `level * 5` XP).
+- **Ancient Debris:** Yields a high-stakes reward (`level * 25` to `level * 40` XP).
+
+### Anomaly Angler
+
+**Max Level:** I  
+**Applicable Items:** Fishing Rods (found in End City and Ancient City chests, not available in the enchanting table)
+
+The Anomaly Angler enchantment taps into the fabric of reality while fishing, giving you a chance to fish up mod-specific artifacts instead of standard treasure:
+- **Life Bottles**
+- **Dynamic XP Bottles**
+
+This provides a late-game renewable source for these critical survival items without having to risk combat or exploration.
