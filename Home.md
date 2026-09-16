@@ -3,7 +3,7 @@
 > **Version:** 1.6.1  
 > **Minecraft:** 1.21.1, 26.2 
 > **Platforms:** Fabric & NeoForge (Architectury)  
-> **Java:** 21+  
+> **Java:** 25+  
 > **Dependencies:** Architectury API, YetAnotherConfigLib (YACL) v3  
 > **Optional:** JEI / EMI (for in-game recipe browsing)  
 > **Repository:** [Heysh1n/life-xp](https://github.com/Heysh1n/life-xp)
@@ -26,7 +26,8 @@ Version 1.6.1 brings full Minecraft 1.21.2 compatibility, UI polish, and beautif
 | 🎮 **Interactive Status Command** | `/lifexp status` is now fully paginated and interactive! Navigate pages with clickable arrows, view clean localized attribute names, and hover over them for detailed scaling info. |
 | 🏆 **Redesigned Milestones** | Achieving 10%, 50%, and 100% of the level cap now broadcasts beautiful gradient-colored announcements to the whole server and plays custom triumph sounds on the client. |
 | 🔮 **Data-Driven Enchantments** | Added two custom enchantments: **XP Harvester** (bonus XP from crops/ores) and **Anomaly Angler** (fish up Life Bottles and Dynamic XP Bottles). |
-| 🪟 **UI Polish** | The vanilla durability bar has been removed from the Life Bottle, replaced with a textual Traffic Light (Green/Yellow/Red) indicator on shift-hover. |
+| 🪟 **UI Polish** | The vanilla durability bar has been removed from the Life Bottle, replaced with a textual Traffic Light (Green/Yellow/Red) indicator on shift-hover. | 
+| 🏅 **Top Leaderboard Colors** | `/lifexp top` now visually distinguishes the top 3 players (Gold / Silver / Bronze or Red) for better competitive clarity. |
 
 ### Key Features (1.5.0+)
 
@@ -46,7 +47,7 @@ Version 1.6.1 brings full Minecraft 1.21.2 compatibility, UI polish, and beautif
 ### Requirements
 
 * **Minecraft:** `1.21.1` and `1.21.2 (26.2)`
-* **Java:** `21` or newer
+* **Java:** `25` or newer
 
 ### Fabric
 
@@ -139,7 +140,7 @@ A: Yes. LIFE-XP uses standard vanilla attribute modifiers and Mixin injections. 
 A: Only if the server operator has `lockPresetAfterSelection` set to `false` in the config. By default, preset choice is permanent per player.
 
 **Q: Will extremely high levels cause lag?**  
-A: No. As of 1.5.0, all XP math uses O(1) closed-form formulas (inverse quadratic roots for level-from-XP, piecewise polynomials for XP-from-level). The attribute cache only recalculates when `experienceLevel` actually changes, ignoring `experienceProgress` updates entirely.
+A: No. As of 1.6.1, all XP math uses O(1) closed-form formulas (inverse quadratic roots for level-from-XP, piecewise polynomials for XP-from-level). The attribute cache only recalculates when `experienceLevel` actually changes, ignoring `experienceProgress` updates entirely.
 
 ---
 

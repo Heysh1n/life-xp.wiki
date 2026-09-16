@@ -221,15 +221,25 @@ Version 1.6.1 introduces two custom enchantments, built using the new Minecraft 
 The XP Harvester enchantment acts as a multiplier for non-mob experience sources:
 - **Crops:** Breaking fully mature crops drops 1-2 Experience Orbs.
 - **Vanilla Ores:** Mining Iron, Copper, Gold, Lapis, Redstone, or Diamond ores yields scaled bonus experience based on the enchantment level (`level * 2` to `level * 5` XP).
-- **Ancient Debris:** Yields a high-stakes reward (`level * 25` to `level * 40` XP).
+- **Ancient Debris:** Yields a massive reward equal to 1% of your current total experience pool, hard-capped at 500 XP (`Math.min(floor(totalXp * 0.01), 500)`).
 
 ### Anomaly Angler
 
 **Max Level:** I  
-**Applicable Items:** Fishing Rods (found in End City and Ancient City chests, not available in the enchanting table)
+**Applicable Items:** Fishing Rods (available in the standard enchanting table)
 
 The Anomaly Angler enchantment taps into the fabric of reality while fishing, giving you a chance to fish up mod-specific artifacts instead of standard treasure:
-- **Life Bottles**
-- **Dynamic XP Bottles**
+- **Life Bottles:** Found damaged, with only 1–2 points of durability remaining (via `DataComponents.DAMAGE`).
+- **Dynamic XP Bottles:** Pre-charged with a random amount of experience from 5 to 40 points (via the `stored_xp` component).
+- **Shield Cores**
 
 This provides a late-game renewable source for these critical survival items without having to risk combat or exploration.
+
+
+## Visual Peril (Dynamic Threat System)
+
+To emphasize the danger of having low experience levels, the mod features a dynamic visual threat system that reacts to your current XP relative to your preset's level cap.
+
+- **Dynamic HUD Vignette:** When your experience falls below 50% of the level cap, a dark vignette slowly begins to creep in around the edges of the screen, intensifying as you lose more XP.
+- **Ash Particles:** When your experience reaches critical levels (below 10% of the cap), `ParticleTypes.ASH` particles begin swirling around you with a 30% chance per tick, creating a visually oppressive atmosphere.
+- **Death Screen Protection:** Both the vignette and ash particles are automatically suspended if your character is actively dying (`isDeadOrDying()`), ensuring the death screen and respawn UI remain unobstructed.
