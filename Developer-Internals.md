@@ -1,32 +1,47 @@
-# LIFE-XP 1.6.1 Developer Internals
+# LIFE-XP 1.6.4 Developer Internals
 
 > Status: internal developer reference  
-> Scope: multi-loader architecture, mixin pipeline, networking, and attribute lifecycle  
-> Runtime baseline: Minecraft 26.2, Java 25, Architectury Loom
+> Scope: multi-loader architecture, Stonecutter pipeline, mixin pipeline, networking, rhythm fishing, and attribute lifecycle  
+> Runtime baseline: Minecraft 1.21.1–26.3, Java 21 / Java 25, Architectury Loom + Stonecutter
 
-This document describes the internal engineering architecture and bytecode injection pipelines powering **LIFE-XP Challenge** version 1.6.1. It is intended for contributors and maintainers working on cross-platform features, networking payloads, or attribute pipelines.
+This document describes the internal engineering architecture and bytecode injection pipelines powering **LIFE-XP Challenge** version 1.6.4. It is intended for contributors and maintainers working on cross-platform features, networking payloads, rhythm fishing modes, or attribute pipelines.
 
 ---
 
 ## 1. Architectury Multi-Loader Architecture
 
-The codebase adheres strictly to the modern multi-project Gradle structure managed by **Architectury Loom**:
+The codebase adheres strictly to the modern multi-project Gradle structure managed by **Architectury Loom** and **Stonecutter** (`1.21.1`, `1.21.4`, `26.1`, `26.2`, `26.3`):
 
 ```text
 LIFE-XP-Challenge-Architectury/
-├── common/             # 95% of codebase: entities, services, mixins, items, config, GUI
+├── common/             # 95% of codebase: entities, services, mixins, items, config, fishing, GUI
 │   └── src/main/java/com/hs1n/lifeXp_challenge/
-│       ├── client/     # HUD overlay & YACL config screen
-│       ├── command/    # Brigadier commands (/lifexp)
-│       ├── config/     # GSON model & serialization
-│       ├── item/       # Life Bottle & Dynamic XP Bottle
-│       ├── mixin/      # SpongePowered Mixins
-│       ├── network/    # S2C / C2S Packet handlers
-│       ├── registry/   # Architectury DeferredRegisters
-│       ├── service/    # Attribute, DeathTax, KillStreak, XpShield services
-│       └── util/       # Accurate XP level/points calculation
-├── fabric/             # ModMenu entrypoint & Fabric loader bootstrap
-└── neoforge/           # NeoForge IConfigScreenFactory & loader bootstrap
+│       ├── client/
+│       │   ├── config/     # 5 YACL v3 tabs: LifeXpConfigScreen (live rebuild),
+│       │   │               # ConfigPresetsGeneralTab, ConfigAttributesTab,
+│       │   │               # ConfigFishingTab (dynamic 0–100% anchors), ConfigFishingDuelTab
+│       │   ├── fishing/    # ActiveFishingScreen, ClientFishingScreenFactory, FishingDrawCanvas,
+│       │   │   │           # FishingMinigameScreen, OsuFishingScreen, DuelFishingScreen
+│       │   │   ├── piano/  # PianoBoardRenderer
+│       │   │   ├── osu/    # OsuArenaRenderer, OsuSessionController, OsuPalette
+│       │   │   └── duel/   # DuelEdgeBandRenderer, DuelEffectsRenderer, DuelHudRenderer, DuelSessionController
+│       │   ├── gui/        # SingleplayerPresetScreen & PresetSelectionScreen
+│       │   └── hud/        # LifeXpHudOverlay
+│       ├── command/        # Brigadier commands (/lifexp)
+│       ├── config/         # LifeXpConfig, FishingMinigameConfig, LifeXpPresets, AttributeConfigNode
+│       │   └── fishing/    # FishingConfigCodec (v1–v5), FishingConfigDefaults, OsuSectionConfig, DuelSectionConfig
+│       ├── data/           # LifeXpGlobalData (world-bound presets & Dual-Key Identity Linking)
+│       ├── fishing/        # FishingMinigameService, FishingModeRegistry, Piano/Osu/Duel handlers & generators
+│       │   └── session/    # FishingSession, FishingLootHelper, FishingRewardDistributor, FishingSessionTickValidator
+│       ├── item/           # Life Bottle, Dynamic XP Bottle, Shield Core
+│       ├── mixin/          # SpongePowered Mixins (incl. FishingHookMixin)
+│       ├── network/        # S2C / C2S Packet handlers (LifeXpNetworking & FishingMinigamePayloads)
+│       ├── registry/       # Architectury DeferredRegisters
+│       ├── service/        # PresetManager, Attribute, DeathTax, KillStreak, XpShield, XpHarvester, etc.
+│       └── util/           # O(1) XP level/points calculation
+├── fabric/                 # ModMenu entrypoint & Fabric loader bootstrap
+├── neoforge/               # NeoForge IConfigScreenFactory & loader bootstrap
+└── versions/               # Stonecutter per-version Gradle properties (1.21.1–26.3)
 ```
 
 ### Build & Transformation Pipeline
@@ -150,4 +165,32 @@ With the removal of classic item NBT in modern Minecraft, LIFE-XP relies on the 
 * **`Dynamic XP Bottle` (`stored_xp`)**: Uses a custom `DataComponentType<Integer>` to store the exact amount of experience siphoned by the player.
 * **`Life Bottle` (Durability)**: Relies on the vanilla `DataComponents.DAMAGE` component to track its 3 uses before breaking.
 
-This approach guarantees safe serialization and compatibility with the 26.2 ecosystem.
+This approach guarantees safe serialization and compatibility with the 26.x ecosystem.
+
+---
+
+## 7. Rhythm Fishing Architecture & Cursor Clamping
+
+### Server-Authoritative Mode Selection (`ModeWeightPair` & `FishingModeRegistry`)
+
+* **`FishingMinigameService.tryStartMinigame`** reads live `LifeXpConfig.INSTANCE.getFishing()` (`volatile` instance/flags/weights for client↔integrated-server thread visibility), pre-rolls vanilla fishing loot via `FishingLootHelper`, and picks the mode deterministically via `FishingConfigDefaults.selectModeForCatch`.
+* **`ModeWeightPair.resolveEffective(osuEnabled, duelEnabled)`** maps persisted JSON weights (`piano`, `osu_circles`, `duel`) onto a normalized `0–100%` anchor scale:
+  * `!osu && !duel` → `(100, 0, 0)` (0 anchors)
+  * `osu && !duel` → `(split1, 100 - split1, 0)` (1 anchor)
+  * `!osu && duel` → `(split1, 0, 100 - split1)` (1 anchor)
+  * `osu && duel` → `(split1, split2 - split1, 100 - split2)` (2 linked anchors, `0 <= split1 <= split2 <= 100`)
+  * When effective `piano == 0%`, `selectModeForCatch` guarantees an active extra mode and never falls back to `PIANO`.
+* **`FishingModeRegistry`** maps each `FishingMinigameMode` (`PIANO`, `OSU_CIRCLES`, `DUEL`) to its server `FishingModeHandler`; **`ClientFishingScreenFactory`** maps incoming `StartFishingMinigamePayload.modeId()` to `FishingMinigameScreen`, `OsuFishingScreen`, or `DuelFishingScreen` (aborting safely on unknown modes).
+
+### Client Window Cursor Containment (`OsuFishingScreen`)
+
+During an active `OSU_CIRCLES` session (`phase == PLAYING && !controller.isFinished()`), `OsuFishingScreen` centers the cursor on open and clamps cursor coordinates inside the game window bounds (`[2, width - 3]` × `[2, height - 3]`) every frame to prevent multi-monitor escape in windowed / Wayland / XWayland setups:
+
+* **Minecraft `< 26.3` (`1.21.1`, `1.21.4`, `26.1`, `26.2`):** Uses **LWJGL GLFW** (`GLFW.glfwGetWindowSize`, `GLFW.glfwGetCursorPos`, `GLFW.glfwSetCursorPos`) with `Window.handle()` (`>= 26.1`) or `Window.getWindow()` (`< 26.1`).
+* **Minecraft `>= 26.3`:** Uses **LWJGL SDL3** (`org.lwjgl.sdl.SDLVideo.SDL_GetWindowSize`, `org.lwjgl.sdl.SDLMouse.SDL_GetMouseState`, `org.lwjgl.sdl.SDLMouse.SDL_WarpMouseInWindow`) with the `SDL_Window*` handle from `Window.handle()`, guarded by Stonecutter `//? if >= 26.3`.
+* All warp calls are wrapped in a safe `try / catch (Throwable ignored)` fallback for strict Wayland compositors that disallow programmatic cursor warping.
+
+### Dynamic YACL Screen Rebuild (`LifeXpConfigScreen`)
+
+* `ConfigFishingDuelTab` attaches `OptionEventListener.Event.STATE_CHANGE` listeners to `osu.enabled` and `duel.enabled`.
+* Toggling either flag invokes `LifeXpConfigScreen.applyAndRebuild(...)`, which applies pending values on the active `YACLScreen` (captured via `screenInit`), persists `LifeXpConfig.save()`, and schedules a screen rebuild on the same tab so `ConfigFishingTab` physically constructs or omits the `0`, `1`, or `2` anchor sliders immediately.

@@ -1,11 +1,11 @@
 # 🌟 LIFE-XP Challenge — Wiki
 
-> **Version:** 1.6.1  
-> **Minecraft:** 1.21.1, 26.2  
-> **Platforms:** Fabric & NeoForge (Architectury)  
-> **Java:** 25+  
+> **Version:** 1.6.4  
+> **Minecraft:** 1.21.1, 1.21.4, 26.1, 26.2, 26.3  
+> **Platforms:** Fabric & NeoForge (Architectury + Stonecutter)  
+> **Java:** 21+ (`1.21.x`) / 25+ (`26.x`)  
 > **Dependencies:** Architectury API, YetAnotherConfigLib (YACL) v3  
-> **Optional:** JEI / EMI (for in-game recipe browsing)  
+> **Optional:** Mod Menu (Fabric), JEI / EMI (for in-game recipe browsing)  
 > **Repository:** [Heysh1n/life-xp](https://github.com/Heysh1n/life-xp)
 
 ---
@@ -15,6 +15,17 @@
 **LIFE-XP Challenge** is a hardcore progression mod where your experience level directly controls your character's physical capabilities. Health, damage, attack speed, reach, mining speed, and 10 other vanilla attributes scale continuously with your XP level — starting weak and building toward demigod status.
 
 In vanilla Minecraft, experience is a disposable currency for enchanting. LIFE-XP transforms it into your **vital lifeforce**: lose your levels, lose your power. The mod features a configurable level cap (default 1000), dynamic atmospheric fog, intelligent death penalties, and a full alchemy system for protective potions.
+
+### What's New in 1.6.4
+
+Version 1.6.4 introduces multi-mode **Rhythm Fishing Minigames** with dynamic `0–100%` anchor distribution, **World-Bound Presets**, **Dual-Key Identity Linking**, and full **Minecraft 1.21.1–26.3** (including SDL3 cursor support on `26.3`) compatibility.
+
+| Area | Change |
+|------|--------|
+| 🎣 **Rhythm Fishing Minigames** | Three server-authoritative rhythm modes (**Piano**, **osu! Circles**, and optional **Dance Duel**). Mode selection chances are configured in the **Rhythm Fishing** tab via dynamic `0–100%` split anchors (`0`, `1`, or `2` linked anchors depending on enabled modes; default `65% Piano / 35% osu!`, Duel disabled by default). |
+| 🎚️ **World-Bound Presets & Singleplayer UI** | Presets are saved per world in `LifeXpGlobalData` and re-applied automatically on server start. Singleplayer/LAN hosts get a streamlined `SingleplayerPresetScreen` recommending `Vanilla+`; dedicated servers restrict selection to OP level 2 via `PresetManager`. |
+| 🔗 **Dual-Key Identity Linking** | Player progression is indexed simultaneously by **UUID** and lowercased **username** so hybrid/offline servers (e.g., Ely.by) and official name changes never lose progress. |
+| 🖥️ **Minecraft 26.3 & SDL3 Support** | Full Stonecutter support across `1.21.1`, `1.21.4`, `26.1`, `26.2`, and `26.3`, including `OsuFishingScreen` cursor window containment via GLFW (`< 26.3`) and SDL3 (`org.lwjgl.sdl`, `>= 26.3`). |
 
 ### What's New in 1.6.1
 
@@ -46,21 +57,22 @@ Version 1.6.1 brings full Minecraft 26.2 compatibility, UI polish, and beautiful
 
 ### Requirements
 
-* **Minecraft:** `1.21.1` and `26.2`
-* **Java:** `21` or newer
+* **Minecraft:** `1.21.1`, `1.21.4`, `26.1`, `26.2`, `26.3`
+* **Java:** `21+` (`1.21.1` / `1.21.4`) · `25+` (`26.1`–`26.3`)
+* **Release JAR Format:** `life_xp_challenge-v<modVersion>-<loader>-mc<mcVersion>.jar`
 
 ### Fabric
 
-1. Install [Fabric Loader](https://fabricmc.net/use/installer/) for Minecraft 26.2.
+1. Install [Fabric Loader](https://fabricmc.net/use/installer/) matching your target Minecraft version.
 2. Download [Fabric API](https://modrinth.com/mod/fabric-api), [Architectury API (Fabric)](https://modrinth.com/mod/architectury-api), and [YACL v3 (Fabric)](https://modrinth.com/mod/yacl).
-3. Drop all JARs plus `life-xp-challenge-fabric-1.6.1.jar` into `.minecraft/mods/`.
-4. *(Optional)* Install [JEI](https://modrinth.com/mod/jei) or [EMI](https://modrinth.com/mod/emi) for in-game recipe browsing.
+3. Drop all JARs plus `life_xp_challenge-v1.6.4-fabric-mc<mcVersion>.jar` into `.minecraft/mods/`.
+4. *(Optional)* Install [Mod Menu](https://modrinth.com/mod/modmenu), [JEI](https://modrinth.com/mod/jei), or [EMI](https://modrinth.com/mod/emi).
 
 ### NeoForge
 
-1. Install [NeoForge](https://neoforged.net/) for Minecraft 26.2.
+1. Install [NeoForge](https://neoforged.net/) matching your target Minecraft version.
 2. Download [Architectury API (NeoForge)](https://modrinth.com/mod/architectury-api) and [YACL v3 (NeoForge)](https://modrinth.com/mod/yacl).
-3. Drop all JARs plus `life-xp-challenge-neoforge-1.6.1.jar` into `.minecraft/mods/`.
+3. Drop all JARs plus `life_xp_challenge-v1.6.4-neoforge-mc<mcVersion>.jar` into `.minecraft/mods/`.
 4. *(Optional)* Install [JEI](https://modrinth.com/mod/jei) or [EMI](https://modrinth.com/mod/emi) for in-game recipe browsing.
 
 ### Dedicated Servers

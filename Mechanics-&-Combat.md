@@ -235,6 +235,42 @@ The Anomaly Angler enchantment taps into the fabric of reality while fishing, gi
 
 This provides a late-game renewable source for these critical survival items without having to risk combat or exploration.
 
+---
+
+## Rhythm Fishing Minigames
+
+Reeling in a biting bobber (or automatically on bite when `autoStartOnBite` is enabled) launches a live, non-pausing **server-authoritative rhythm minigame** directly over the game world.
+
+### Game Modes
+
+| Mode | ID | Default Share | Controls | Highlights |
+|------|----|:-------------:|----------|------------|
+| **Piano** | `piano` | **65%** *(Active)* | `D`, `F`, `J`, `K` *(rebindable, 2–6 lanes)* | Classic falling note bubbles descending toward a glowing hit line. |
+| **osu! Circles** | `osu_circles` | **35%** *(Active)* | Cursor hover + `LMB`/`RMB`, `Z`/`X`, or optional `D`/`F` | Deterministic Hit Circles with shrinking approach rings, combo numbering, follow points, and window-bounded cursor containment. |
+| **Dance Duel** | `duel` | **0%** *(Disabled by default)* | Arrow keys *(rebindable)* | Optional 4-direction parry & feint mode with translucent screen-edge glow bands, classic center rings (`legacyRings = true`), colorblind mode, and visual offset calibration. |
+
+### Dynamic Mode Distribution Anchors (0–100%)
+
+Mode selection chances are configured directly in the **Rhythm Fishing** tab using **dynamic split anchors on a single `0–100%` scale** (for both global settings and optional per-tier overrides across **Junk**, **Common Fish**, **Treasure**, and **Rare Catch**):
+
+- **No extra modes enabled (`!osu && !duel`):** No anchor sliders are shown (`100% Piano`).
+- **1 extra mode enabled (`osu! Circles` or `Dance Duel`):** Displays **1 split anchor** (`0–100%`, step `5`; default `65% Piano / 35% osu!`). Setting the anchor to `0%` guarantees the extra mode with zero fallback to Piano.
+- **Both extra modes enabled (`osu && duel`):** Displays **2 linked anchors** (`0 <= split1 <= split2 <= 100`):
+  - `Piano = split1`
+  - `osu! Circles = split2 - split1`
+  - `Dance Duel = 100 - split2`
+  - Dragging `split1` past `split2` automatically pushes `split2` up; `split2` cannot drop below `split1`.
+
+Toggling `osu.enabled` or `duel.enabled` on the **Modes: osu! & Duel** tab immediately saves and rebuilds the YACL screen so anchors physically appear or disappear without reopening the menu.
+
+### Catch Tiers, Windows & Rewards
+
+- **Pre-Start Countdown & Auto-Start:** A configurable countdown (`3 → 2 → 1 → GO!`, default `3s`) prevents accidental misses on reel-in; `autoStartOnBite` optionally triggers the minigame the instant a fish bites.
+- **Junk Skipped by Default:** The **Junk** tier has the minigame disabled out of the box—pre-rolled junk loot is awarded immediately like vanilla without rerolling loot tables.
+- **XP-Scaled Hit Windows & Stakes:** Hit windows interpolate by player XP level (default Level 0: **±50 ms Perfect** / **±110 ms Good**). Combos scale catch XP up to **2.0×**, misses deduct XP (never below 0), and **Perfect** finishes grant bonus XP plus an upgraded treasure drop chance.
+- **Environment Timbres & Anti-Cheat:** Note Block timbres match the fishing environment (`ocean` → `bell`, `river` → `harp`, `swamp` → `bass`, `warm_water` → `flute`, `cave` → `chime`). The server pre-rolls vanilla loot, freezes the bobber with a soft water grace period, validates batched inputs deterministically against the session seed, aborts cleanly on damage (`abortOnDamage`), and falls back to vanilla fishing for clients without the mod.
+
+---
 
 ## Visual Peril (Dynamic Threat System)
 

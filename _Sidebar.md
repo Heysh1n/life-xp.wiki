@@ -4,7 +4,7 @@
 
 - [Home](Home)
 
-## LIFE-XP 1.5.0
+## LIFE-XP 1.6.4
 
 - [Mechanics & Combat](Mechanics-&-Combat)
 - [Items & Artifacts](Items-&-Artifacts)
@@ -14,6 +14,7 @@
 ## Gameplay
 
 - [Attribute Scaling](Mechanics-&-Combat#dynamic-attribute-scaling)
+- [Rhythm Fishing](Mechanics-&-Combat#rhythm-fishing-minigames)
 - [XP-Shield Alchemy](Mechanics-&-Combat#xp-shield-alchemy)
 - [Kill Streaks](Mechanics-&-Combat#kill-streak-xp)
 - [Smart Death Tax](Mechanics-&-Combat#smart-death-tax)
@@ -28,8 +29,9 @@
 
 ## Configuration
 
-- [First-Join Presets](Configuration-&-Presets#first-join-preset-selection)
+- [World-Bound Presets](Configuration-&-Presets#first-join-preset-selection)
 - [Preset Table](Configuration-&-Presets#preset-comparison-table)
+- [Rhythm Fishing Config](Configuration-&-Presets#rhythm-fishing-configuration-yacl)
 - [Client Settings (YACL)](Configuration-&-Presets#client-settings-yacl)
 - [Config Reference](Configuration-&-Presets#configuration-reference)
 
@@ -39,6 +41,7 @@
 - [Mixin Pipeline](Developer-Internals#2-damage-and-experience-mixin-pipeline)
 - [Network Protocol](Developer-Internals#3-client-server-networking-protocol)
 - [Attribute Lifecycle](Developer-Internals#4-attribute-recalculation-lifecycle)
+- [Rhythm Fishing Internals](Developer-Internals#7-rhythm-fishing-architecture--cursor-clamping)
 
 ## Project
 
