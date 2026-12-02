@@ -59,7 +59,7 @@ Version 1.6.1 brings full Minecraft 26.2 compatibility, UI polish, and beautiful
 
 * **Minecraft:** `1.21.1`, `1.21.4`, `26.1`, `26.2`, `26.3`
 * **Java:** `21+` (`1.21.1` / `1.21.4`) · `25+` (`26.1`–`26.3`)
-* **Release JAR Format:** `life_xp_challenge-v<modVersion>-<loader>-mc<mcVersion>.jar`
+* **Release Layout & Naming:** `releases/fabric/` and `releases/neoforge/` → `life_xp_challenge-v<modVersion>-<loader>-mc<mcVersion>.jar`
 
 ### Fabric
 
