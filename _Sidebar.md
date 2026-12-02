@@ -1,5 +1,7 @@
 # LIFE-XP Wiki
 
+🌐 **[EN](Home)** | **[RU](Home-ru)** | **[TR](Home-tr)**
+
 ## Start
 
 - [Home](Home)
@@ -39,10 +41,28 @@
 ## Architecture
 
 - [Multi-Loader](Developer-Internals#1-architectury-multi-loader-architecture)
-- [Mixin Pipeline](Developer-Internals#2-damage-and-experience-mixin-pipeline)
+- [Mixin Pipeline](Developer-Internals#2-damage--experience-mixin-pipeline)
 - [Network Protocol](Developer-Internals#3-client-server-networking-protocol)
 - [Attribute Lifecycle](Developer-Internals#4-attribute-recalculation-lifecycle)
 - [Rhythm Fishing Internals](Developer-Internals#7-rhythm-fishing-architecture--cursor-clamping)
+
+## Русский (RU)
+
+- [Главная](Home-ru)
+- [Витрина и галерея](Showcase-&-Gallery-ru)
+- [Механики и бой](Mechanics-&-Combat-ru)
+- [Предметы и артефакты](Items-&-Artifacts-ru)
+- [Конфигурация и пресеты](Configuration-&-Presets-ru)
+- [Для разработчиков](Developer-Internals-ru)
+
+## Türkçe (TR)
+
+- [Ana Sayfa](Home-tr)
+- [Vitrin ve Galeri](Showcase-&-Gallery-tr)
+- [Mekanikler ve Savaş](Mechanics-&-Combat-tr)
+- [Eşyalar ve Eserler](Items-&-Artifacts-tr)
+- [Yapılandırma ve Hazır Ayarlar](Configuration-&-Presets-tr)
+- [Geliştirici İç Mimarisi](Developer-Internals-tr)
 
 ## Project
 

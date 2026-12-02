@@ -1,3 +1,5 @@
+🌐 **Language:** [English](Configuration-&-Presets) | [Русский](Configuration-&-Presets-ru) | [Türkçe](Configuration-&-Presets-tr) · [← Wiki Home](Home)
+
 # ⚙ Configuration & Presets
 
 LIFE-XP Challenge is designed around presets — curated difficulty profiles that define how aggressively experience affects your character. This page covers the first-join selection system, all available presets, and the in-game settings GUI.
@@ -8,26 +10,26 @@ LIFE-XP Challenge is designed around presets — curated difficulty profiles tha
 
 ### How It Works
 
-When a player joins a server (or a singleplayer world) **for the first time**, the mod intercepts the login event and opens a full-screen **Preset Selection Screen** — an Origins-style card carousel that the player must interact with before they can play.
+When a player joins a server (or a singleplayer world) **for the first time**, the mod intercepts the login event and opens a full-screen **Preset Selection Screen** — an Origins-style card carousel (or the streamlined `SingleplayerPresetScreen` recommending `Vanilla+` in singleplayer/LAN) that the host/operator interacts with before playing.
 
 The screen cannot be closed with `Escape` or dismissed. A preset **must** be selected.
 
 ### Selection Flow
 
-1. **Server detects first join:** The player's entity tags are checked for `lifexp_preset_chosen`. If absent, the server sends a `S2C` network packet instructing the client to open the preset screen.
-2. **Client displays carousel:** The player sees a full-screen UI with preset cards. Each card shows:
+1. **Server detects first join:** World preset state (`WorldPresetChosen`) and player tags are checked. If no preset has been chosen yet, the server sends an `S2C` network packet instructing the authorized client (singleplayer/LAN host or OP level 2 on dedicated servers) to open the preset screen.
+2. **Client displays selection UI:** The player sees either `SingleplayerPresetScreen` (with a quick recommendation for `Vanilla+` and an **Other Presets** button) or the full-screen `PresetSelectionScreen` carousel. Each card shows:
    - Preset title and colored badge (e.g., "⚔ Hardcore", "🌿 Balanced")
    - Description of gameplay changes
    - Key stat modifiers
 3. **Player selects a preset:** Arrow buttons (`◄` / `►`) navigate between cards. The `Select` button sends a `C2S` packet with the chosen preset ID.
-4. **Server applies preset:** The config values are overwritten, attributes are recalculated, and the player's entity receives the `lifexp_preset_chosen` tag.
-5. **Lock is permanent:** The tag is stored in the player's **NBT data** (entity tags), which persists across sessions, server restarts, and world reloads.
+4. **Server applies preset:** The config values are overwritten, attributes are recalculated, and the world's bound preset is persisted in `LifeXpGlobalData` (`world/data/lifexp_players.dat`).
+5. **Enforcement & Lock:** On every server start and `/lifexp reload`, `PresetManager.enforceWorldPreset` re-applies the world's bound preset over balance fields, while GUI changes enforce a 72-hour cooldown lock.
 
 ### Why the Lock?
 
 The preset lock exists to prevent players from gaming the difficulty system — for example, starting on "Baby Mode" to accumulate easy levels, then switching to "Core" to benefit from aggressive scaling with a large level pool. Competitive or hardcore servers rely on this lock to ensure fair progression.
 
-> **Server Operators:** The lock behavior is controlled by the `lockPresetAfterSelection` config option (default: `true`). Setting it to `false` allows players to change presets via `/lifexp preset <name>` at any time, but the first-join GUI screen will not appear again.
+> **Server Operators:** The lock behavior is controlled by the `lockPresetAfterSelection` config option (default: `true`). Setting it to `false` allows authorized operators to change presets via `/lifexp preset <name>` at any time, while the first-join GUI screen will not appear again.
 
 ---
 
@@ -103,13 +105,13 @@ Automatic — the preset screen opens on first join. See [First-Join Preset Sele
 
 Server operators and players with permission can apply presets at any time (if lock is disabled):
 
-```
+```text
 /lifexp preset <name>
 ```
 
 Where `<name>` is one of: `core`, `core_no_streaks`, `purist`, `vanilla_plus`, `real_hardcore`, `baby_mode`.
 
-Tab-completion is supported. If preset lock is enabled and the player has already chosen a preset, the command will be rejected with an error message.
+Tab-completion is supported. If preset lock is enabled and the world already has a chosen preset, the command will be rejected with an error message.
 
 ---
 
@@ -203,3 +205,4 @@ The full config file is auto-generated at first launch and stored as `config/lif
 ```
 
 Attribute values are **modifiers** applied on top of vanilla defaults using `AttributeModifier.Operation.ADDITION`. For example, `max_health.startValue = -19.0` means the player's max health at level 0 is `20.0 + (-19.0) = 1.0 HP` (half a heart).
+

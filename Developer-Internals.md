@@ -1,3 +1,5 @@
+🌐 **Language:** [English](Developer-Internals) | [Русский](Developer-Internals-ru) | [Türkçe](Developer-Internals-tr) · [← Wiki Home](Home)
+
 # LIFE-XP 1.6.4 Developer Internals
 
 > Status: internal developer reference  
@@ -39,6 +41,7 @@ LIFE-XP-Challenge-Architectury/
 │       ├── registry/       # Architectury DeferredRegisters
 │       ├── service/        # PresetManager, Attribute, DeathTax, KillStreak, XpShield, XpHarvester, etc.
 │       └── util/           # O(1) XP level/points calculation
+├── docs/                   # Build architecture & Mojang API migration reference
 ├── fabric/                 # ModMenu entrypoint & Fabric loader bootstrap
 ├── neoforge/               # NeoForge IConfigScreenFactory & loader bootstrap
 └── versions/               # Stonecutter per-version Gradle properties (1.21.1–26.3)
@@ -53,7 +56,7 @@ LIFE-XP-Challenge-Architectury/
 
 ## 2. Damage & Experience Mixin Pipeline
 
-The mod relies on five surgical bytecode injection points to achieve pure vanilla parity without clashing with other mods:
+The mod relies on surgical bytecode injection points to achieve pure vanilla parity without clashing with other mods:
 
 ```text
 Player Damage Pipeline
@@ -98,11 +101,11 @@ player.setHealth(remainingHealth)
 
 ## 3. Client-Server Networking Protocol
 
-To maintain cross-platform network parity, the mod leverages Architectury's `NetworkManager` backed by Minecraft 26.2's `RegistryFriendlyByteBuf`.
+To maintain cross-platform network parity, the mod leverages Architectury's `NetworkManager` backed by modern Minecraft's `RegistryFriendlyByteBuf`.
 
 ### S2C Streak Synchronization (`life_xp_challenge:sync_streak`)
 
-* **Channel ID:** `ResourceLocation.fromNamespaceAndPath("life_xp_challenge", "sync_streak")`
+* **Channel ID:** `ResourceLocation.fromNamespaceAndPath("life_xp_challenge", "sync_streak")` (or `Identifier` on `26.x`)
 * **Direction:** Server to Client (S2C)
 * **Payload Structure:**
   ```text
@@ -113,7 +116,6 @@ To maintain cross-platform network parity, the mod leverages Architectury's `Net
   2. `KillStreakService.resetStreak`: Sent when a player dies or respawns.
 
 Client handler queues an update into `Minecraft.getInstance()` main thread, mutating `KillStreakService.setClientStreak(streak)` for rendering by `LifeXpHudOverlay`.
-
 
 ### C2S One-Shot ESC Resync (`life_xp_challenge:force_sync_attributes`)
 
@@ -158,14 +160,14 @@ ClientGuiEvent.RENDER_HUD.register((guiGraphics, deltaTracker) -> {
 
 ---
 
-## 6. Item Data Components (26.2)
+## 6. Item Data Components (26.x)
 
 With the removal of classic item NBT in modern Minecraft, LIFE-XP relies on the new Data Component system for its custom items:
 
 * **`Dynamic XP Bottle` (`stored_xp`)**: Uses a custom `DataComponentType<Integer>` to store the exact amount of experience siphoned by the player.
 * **`Life Bottle` (Durability)**: Relies on the vanilla `DataComponents.DAMAGE` component to track its 3 uses before breaking.
 
-This approach guarantees safe serialization and compatibility with the 26.x ecosystem.
+This approach guarantees safe serialization and compatibility with the `1.21.x` and `26.x` ecosystems.
 
 ---
 
@@ -194,3 +196,4 @@ During an active `OSU_CIRCLES` session (`phase == PLAYING && !controller.isFinis
 
 * `ConfigFishingDuelTab` attaches `OptionEventListener.Event.STATE_CHANGE` listeners to `osu.enabled` and `duel.enabled`.
 * Toggling either flag invokes `LifeXpConfigScreen.applyAndRebuild(...)`, which applies pending values on the active `YACLScreen` (captured via `screenInit`), persists `LifeXpConfig.save()`, and schedules a screen rebuild on the same tab so `ConfigFishingTab` physically constructs or omits the `0`, `1`, or `2` anchor sliders immediately.
+

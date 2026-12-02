@@ -1,3 +1,5 @@
+🌐 **Language:** [English](Items-&-Artifacts) | [Русский](Items-&-Artifacts-ru) | [Türkçe](Items-&-Artifacts-tr) · [← Wiki Home](Home)
+
 # 🧪 Items & Artifacts
 
 LIFE-XP Challenge adds three custom items that interact with the experience system. All items are craftable using vanilla ingredients and the mod's own materials.
@@ -12,7 +14,7 @@ The **Shield Core** is a crafting ingredient used exclusively for brewing XP-Shi
 
 The Shield Core is crafted on a standard Crafting Table:
 
-![Shield Core Recipe](.assets/crafts/shield_core.png)
+![Shield Core Recipe](https://raw.githubusercontent.com/Heysh1n/life-xp/main/.github/media/shield_core.png)
 
 **Yields:** 1× Shield Core
 
@@ -20,7 +22,7 @@ The Shield Core is crafted on a standard Crafting Table:
 
 The Shield Core is placed in the **ingredient slot** of a Brewing Stand with an **Awkward Potion** to produce the base Potion of XP Shield (Level I). From there, the potion can be upgraded:
 
-```
+```text
 Awkward Potion + Shield Core    →  Potion of XP Shield I   (3:00, 25% absorption)
          + Redstone Dust        →  Long Potion             (8:00, 25% absorption)
          + Glowstone Dust       →  Strong Potion II        (1:30, 50% absorption)
@@ -41,14 +43,14 @@ The **Life Bottle** is a reusable item that **preserves your entire inventory up
 
 ### Crafting Recipe
 
-![Life Bottle Recipe](.assets/crafts/life_bottle.png)
+![Life Bottle Recipe](https://raw.githubusercontent.com/Heysh1n/life-xp/main/.github/media/life_bottle.png)
 
 ### How It Works
 
 **On Death:**
 
 1. The mod scans the player's inventory (main hand, hotbar, main inventory, armor slots, and offhand) for a Life Bottle with remaining durability.
-2. If found, the entire inventory contents (all 41 slots) are serialized into the bottle's NBT data.
+2. If found, the entire inventory contents (all 41 slots) are serialized into the bottle's data components.
 3. The bottle is either:
    - Dropped as an item entity at the death location (standard deaths), or
    - Cached in memory and returned on respawn (Void deaths — below Y = −64).
@@ -84,8 +86,7 @@ The **Dynamic XP Bottle** is a portable XP storage device. It allows players to 
 
 ### Usage
 
-![Dynamic XP Bottle](.assets/gifs/dynamic_xp_bottle.gif)
-
+![Dynamic XP Bottle](https://raw.githubusercontent.com/Heysh1n/life-xp/main/.github/media/dynamic_xp_bottle.gif)
 
 **Storing XP (Shift + Right Click — hold):**
 
@@ -93,7 +94,7 @@ The **Dynamic XP Bottle** is a portable XP storage device. It allows players to 
 2. The item enters a "drinking" use animation.
 3. While held, XP levels are gradually siphoned from the player into the bottle.
 4. A **10% tax** is applied on each siphon tick — for every 10 XP points stored, 1 point is lost.
-5. The bottle's internal `StoredXp` counter increases; release to stop.
+5. The bottle's internal `stored_xp` counter increases; release to stop.
 
 **Retrieving XP (Right Click — instant):**
 
@@ -124,5 +125,6 @@ The **Dynamic XP Bottle** is a portable XP storage device. It allows players to 
 | Item | Recipe Type | Primary Use |
 |------|------------|-------------|
 | Shield Core | Crafting Table (shaped) | Brewing ingredient for XP-Shield potions |
-| Life Bottle | — *(see config/datapack)* | Death inventory protection + Void safety |
-| Dynamic XP Bottle | — *(see config/datapack)* | Portable XP storage with 10% deposit tax |
+| Life Bottle | Crafting Table / Anomaly Angler | Death inventory protection + Void safety |
+| Dynamic XP Bottle | Crafting Table / Anomaly Angler | Portable XP storage with 10% deposit tax |
+

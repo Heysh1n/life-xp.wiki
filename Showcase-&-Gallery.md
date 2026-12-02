@@ -1,3 +1,5 @@
+🌐 **Language:** [English](Showcase-&-Gallery) | [Русский](Showcase-&-Gallery-ru) | [Türkçe](Showcase-&-Gallery-tr) · [← Wiki Home](Home)
+
 # 📸 Showcase & Gallery
 
 A complete visual showcase of **LIFE-XP Challenge** gameplay, rhythm fishing minigames, XP Harvester mechanics, progression scaling, and YACL v3 configuration screens.
@@ -57,3 +59,4 @@ A complete visual showcase of **LIFE-XP Challenge** gameplay, rhythm fishing min
 ### YACL Config: osu! Circles & Duel Settings
 ![YACL Config: osu! Circles & Duel Settings](https://raw.githubusercontent.com/Heysh1n/life-xp/main/.github/media/ui-config-modes.png)
 *YACL Config: osu! Circles & Duel Settings — mode enable toggles with instant anchor rebuild and per-mode gameplay/visual calibration.*
+

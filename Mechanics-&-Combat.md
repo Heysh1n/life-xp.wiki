@@ -1,6 +1,8 @@
+🌐 **Language:** [English](Mechanics-&-Combat) | [Русский](Mechanics-&-Combat-ru) | [Türkçe](Mechanics-&-Combat-tr) · [← Wiki Home](Home)
+
 # ⚔ Mechanics & Combat
 
-This page covers the core gameplay systems of LIFE-XP Challenge: how your experience drives your attributes, how the XP-Shield potion protects you, how Kill Streaks amplify your rewards, and how the HUD communicates it all.
+This page covers the core gameplay systems of LIFE-XP Challenge: how your experience drives your attributes, how the XP-Shield potion protects you, how Kill Streaks amplify your rewards, how Rhythm Fishing works, and how the HUD communicates it all.
 
 ---
 
@@ -10,7 +12,7 @@ This page covers the core gameplay systems of LIFE-XP Challenge: how your experi
 
 LIFE-XP continuously modifies 15 vanilla player attributes based on your current experience level. The scaling uses **piecewise-linear interpolation** across three configurable nodes:
 
-```
+```text
 Level 0           →  startValue
 Level maxLevel/2  →  midValue
 Level maxLevel    →  endValue
@@ -50,7 +52,7 @@ All intermediate calculations use `long` arithmetic to prevent integer overflow 
 
 ## Clumps — Experience Orb Merging
 
-Inspired by the Clumps mod, LIFE-XP 1.5.0 consolidates experience orb entities to reduce server-side lag.
+Inspired by the Clumps mod, LIFE-XP 1.5.0+ consolidates experience orb entities to reduce server-side lag.
 
 ### Spawn Consolidation
 
@@ -104,7 +106,7 @@ When a player with the XP-Shield effect takes damage:
 
 The Shield Core is the base ingredient for all XP-Shield potions. See [Items & Artifacts](Items-&-Artifacts#shield-core) for crafting details.
 
-```
+```text
 Awkward Potion + Shield Core           →  Potion of XP Shield I      (3:00, 25%)
 Potion of XP Shield I + Redstone Dust  →  Long Potion of XP Shield   (8:00, 25%)
 Potion of XP Shield I + Glowstone Dust →  Strong Potion of XP Shield (1:30, 50%)
@@ -191,7 +193,7 @@ This provides an at-a-glance indication of the player's progression tier without
 
 When the player has an active Kill Streak (≥ 1 kill), a fire emoji with the current streak count and bonus percentage is rendered above the orb row:
 
-```
+```text
 🔥 25 (+25%)
 ```
 
@@ -201,17 +203,18 @@ The text is right-aligned to the hunger bar area and displayed in orange (`#FF66
 
 ## JEI / EMI Integration
 
-LIFE-XP 1.5.0 includes a native JEI/EMI plugin (`LifeXpJeiPlugin`) that registers:
+LIFE-XP 1.5.0+ includes a native JEI/EMI plugin (`LifeXpJeiPlugin`) that registers:
 
 - **Information pages** for Life Bottle, Dynamic XP Bottle, and Shield Core items (accessible by selecting the item and pressing `I`).
 - **Brewing recipes** for the complete XP-Shield potion tree — all 4 base tiers plus Splash and Lingering variants (12 recipes total), displayed as a navigable dependency chain.
 
 No additional configuration is required. The plugin activates automatically when JEI or EMI is present.
 
+---
 
 ## Data-Driven Enchantments
 
-Version 1.6.1 introduces two custom enchantments, built using the new Minecraft 1.21 data-driven enchantment system, to help you acquire XP and artifacts faster.
+Version 1.6.1 introduces two custom enchantments, built using the new Minecraft 1.21+ data-driven enchantment system, to help you acquire XP and artifacts faster.
 
 ### XP Harvester
 
@@ -219,7 +222,7 @@ Version 1.6.1 introduces two custom enchantments, built using the new Minecraft 
 **Applicable Items:** Pickaxes, Hoes (enchanting table compatible)
 
 The XP Harvester enchantment acts as a multiplier for non-mob experience sources:
-- **Crops:** Breaking fully mature crops drops 1-2 Experience Orbs.
+- **Crops:** Breaking fully mature crops drops 1–2 Experience Orbs.
 - **Vanilla Ores:** Mining Iron, Copper, Gold, Lapis, Redstone, or Diamond ores yields scaled bonus experience based on the enchantment level (`level * 2` to `level * 5` XP).
 - **Ancient Debris:** Yields a massive reward equal to 1% of your current total experience pool, hard-capped at 500 XP (`Math.min(floor(totalXp * 0.01), 500)`).
 
@@ -279,3 +282,4 @@ To emphasize the danger of having low experience levels, the mod features a dyna
 - **Dynamic HUD Vignette:** When your experience falls below 50% of the level cap, a dark vignette slowly begins to creep in around the edges of the screen, intensifying as you lose more XP.
 - **Ash Particles:** When your experience reaches critical levels (below 10% of the cap), `ParticleTypes.ASH` particles begin swirling around you with a 30% chance per tick, creating a visually oppressive atmosphere.
 - **Death Screen Protection:** Both the vignette and ash particles are automatically suspended if your character is actively dying (`isDeadOrDying()`), ensuring the death screen and respawn UI remain unobstructed.
+
