@@ -3,6 +3,7 @@
 ## Start
 
 - [Home](Home)
+- [Showcase & Gallery](Showcase-&-Gallery)
 
 ## LIFE-XP 1.6.4
 

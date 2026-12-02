@@ -85,7 +85,8 @@ LIFE-XP is fully server-authoritative. All attribute scaling, death tax, and shi
 
 | Page | Description |
 |------|-------------|
-| **[Mechanics & Combat](Mechanics-&-Combat)** | Attribute scaling math, XP-Shield alchemy, Kill Streaks, Smart Death Tax, HUD system. |
+| **[Showcase & Gallery](Showcase-&-Gallery)** | Full gallery of gameplay GIFs and UI screenshots (Rhythm Fishing, XP Harvester, Combat Scaling, Presets & YACL). |
+| **[Mechanics & Combat](Mechanics-&-Combat)** | Attribute scaling math, Rhythm Fishing, XP-Shield alchemy, Kill Streaks, Smart Death Tax, HUD system. |
 | **[Items & Artifacts](Items-&-Artifacts)** | Shield Core, Life Bottle, Dynamic XP Bottle — crafting, usage, and mechanics. |
 | **[Configuration & Presets](Configuration-&-Presets)** | Preset system, first-join GUI, YACL settings, and the full preset comparison table. |
 | **[Developer Internals](Developer-Internals)** | Architectury multi-loader architecture, mixin pipeline, network protocol, and attribute lifecycle. |
