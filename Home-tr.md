@@ -2,12 +2,12 @@
 
 # 🌟 LIFE-XP Challenge — Wiki
 
-> **Sürüm:** 1.6.4  
+> **Sürüm:** 1.6.5  
 > **Minecraft:** 1.21.1, 1.21.4, 26.1, 26.2, 26.3  
 > **Platformlar:** Fabric ve NeoForge (Architectury + Stonecutter)  
 > **Java:** 21+ (`1.21.x`) / 25+ (`26.x`)  
 > **Bağımlılıklar:** Architectury API, YetAnotherConfigLib (YACL) v3  
-> **İsteğe Bağlı:** Mod Menu (Fabric), JEI / EMI (oyun içi tarif görüntüleyici)  
+> **İsteğe Bağlı:** Mod Menu (Fabric), JEI (oyun içi tarif görüntüleyici)  
 > **Depo:** [Heysh1n/life-xp](https://github.com/Heysh1n/life-xp)
 
 ---
@@ -18,16 +18,16 @@
 
 Standart Minecraft'ta deneyim yalnızca büyü basmak için harcanan geçici bir para birimidir. LIFE-XP onu **yaşam gücüne** dönüştürür: seviyelerini kaybedersen gücünü de kaybedersin. Mod, yapılandırılabilir bir seviye sınırı (varsayılan 1000), dinamik tehlike atmosferi, akıllı ölüm cezaları ve koruyucu iksirler için eksiksiz bir simya sistemi sunar.
 
-### 1.6.4 Sürümündeki Yenilikler
+### 1.6.5 Sürümündeki Yenilikler
 
-1.6.4 sürümü, dinamik `0–100%` çapa dağılımına sahip çok modlu **Ritim Balıkçılığı Mini Oyunlarını**, **Dünyaya Bağlı Hazır Ayarları**, **Çift Anahtarlı Kimlik Eşlemeyi (Dual-Key)** ve tam **Minecraft 1.21.1–26.3** (`26.3` üzerinde SDL3 imleç desteği dahil) uyumluluğunu getirir.
+1.6.5 sürümü, eski balıkçılık modlarının yerine sadeleştirilmiş **Makara ve Gerginlik Balıkçılığı** mini oyununu getirir, balıkçılık ayarlarını tek bir YACL **Balıkçılık** sekmesinde toplar ve **Dünyaya Bağlı Hazır Ayarlar**, **Çift Anahtarlı Kimlik Eşleme (Dual-Key)** ile tam **Minecraft 1.21.1–26.3** uyumluluğunu korur.
 
 | Alan | Değişiklik |
 |------|------------|
-| 🎣 **Ritim Balıkçılığı Mini Oyunları** | Üç sunucu yetkili ritim modu (**Piyano**, **osu! Circles** ve isteğe bağlı **Düello Dansı**). Mod seçilme olasılıkları **Ritim Balıkçılığı** sekmesindeki dinamik `0–100%` bölünme çapalarıyla yapılandırılır (etkin modlara göre `0`, `1` veya `2` bağlantılı çapa; varsayılan `%65 Piyano / %35 osu!`, Düello varsayılan kapalı). |
+| 🎣 **Makara ve Gerginlik Balıkçılığı** | Dikey derinlik/yakalama bölgesi çubuğu, misina gerginlik göstergesi (`%100`'de kopar) ve balık hamlelerinde `Space` tasma çemberli dairesel makara içeren duraklatmasız `FishingScreen`. Yakalama bölgesi XP seviyesiyle genişler; **Mükemmel** avlar bonus XP ve `%85` olasılıkla ekstra `FISHING_TREASURE` drobu kazandırır. |
+| ⚙️ **Sadeleştirilmiş Balıkçılık Ayarları** | Tüm balıkçılık seçenekleri tek bir YACL v3 **Balıkçılık** sekmesinde (`ConfigFishingTab` / `FishingConfig`): açma/kapama, `autoStartOnBite`, `skipJunk`, `difficultyScale`, XP ölçekli yakalama bölgesi ve XP/ganimet ödülleri. |
 | 🎚️ **Dünyaya Bağlı Hazır Ayarlar ve Tek Oyunculu Arayüzü** | Hazır ayarlar dünya bazında `LifeXpGlobalData` içinde saklanır ve sunucu başlangıcında otomatik olarak yeniden uygulanır. Tek oyunculu/LAN ev sahipleri `Vanilla+` öneren sade `SingleplayerPresetScreen` ekranını görür; adanmış sunucularda seçim `PresetManager` üzerinden OP seviye 2 ile sınırlıdır. |
 | 🔗 **Çift Anahtarlı Kimlik Eşleme** | Oyuncu ilerlemesi aynı anda **UUID** ve küçük harfli **kullanıcı adı** ile indekslenir; böylece hibrit/çevrimdışı sunucularda (örn. Ely.by) ve resmi kullanıcı adı değişikliklerinde ilerleme asla kaybolmaz. |
-| 🖥️ **Minecraft 26.3 ve SDL3 Desteği** | `1.21.1`, `1.21.4`, `26.1`, `26.2` ve `26.3` için tam Stonecutter desteği; `OsuFishingScreen` pencere içi imleç sınırlaması GLFW (`< 26.3`) ve SDL3 (`org.lwjgl.sdl`, `>= 26.3`) üzerinden çalışır. |
 
 ### 1.6.1 Sürümündeki Yenilikler
 
@@ -79,7 +79,7 @@ Standart Minecraft'ta deneyim yalnızca büyü basmak için harcanan geçici bir
 
 ### Adanmış Sunucular
 
-LIFE-XP tamamen sunucu yetkilidir. Tüm nitelik ölçekleme, ölüm vergisi ve kalkan hesaplamaları sunucu tarafında çalışır. İstemciler moda HUD çizimi, hazır ayar seçim ekranı ve ritim balıkçılığı arayüzü için ihtiyaç duyar. Ağ protokolünün çalışması için mod **her iki tarafta da gereklidir**.
+LIFE-XP tamamen sunucu yetkilidir. Tüm nitelik ölçekleme, ölüm vergisi ve kalkan hesaplamaları sunucu tarafında çalışır. İstemciler moda HUD çizimi, hazır ayar seçim ekranı ve balıkçılık mini oyunu arayüzü için ihtiyaç duyar. Ağ protokolünün çalışması için mod **her iki tarafta da gereklidir**.
 
 ---
 
@@ -87,8 +87,8 @@ LIFE-XP tamamen sunucu yetkilidir. Tüm nitelik ölçekleme, ölüm vergisi ve k
 
 | Sayfa | Açıklama |
 |-------|----------|
-| **[Vitrin ve Galeri](Showcase-&-Gallery-tr)** | Oynanış GIF'leri ve arayüz ekran görüntülerinin tam galerisi (Ritim Balıkçılığı, XP Hasatçısı, Savaş Ölçeklemesi, Hazır Ayarlar ve YACL). |
-| **[Mekanikler ve Savaş](Mechanics-&-Combat-tr)** | Nitelik ölçekleme matematiği, Ritim Balıkçılığı, XP Kalkanı simyası, Seri Cinayet, Akıllı Ölüm Vergisi ve HUD sistemi. |
+| **[Vitrin ve Galeri](Showcase-&-Gallery-tr)** | Oynanış GIF'leri ve arayüz ekran görüntülerinin tam galerisi (Makara ve Gerginlik Balıkçılığı, XP Hasatçısı, Savaş Ölçeklemesi, Hazır Ayarlar ve YACL). |
+| **[Mekanikler ve Savaş](Mechanics-&-Combat-tr)** | Nitelik ölçekleme matematiği, Makara ve Gerginlik Balıkçılığı, XP Kalkanı simyası, Seri Cinayet, Akıllı Ölüm Vergisi ve HUD sistemi. |
 | **[Eşyalar ve Eserler](Items-&-Artifacts-tr)** | Kalkan Çekirdeği, Yaşam Şişesi, Dinamik XP Şişesi — tarifler, kullanım ve mekanikler. |
 | **[Yapılandırma ve Hazır Ayarlar](Configuration-&-Presets-tr)** | Hazır ayar sistemi, ilk giriş arayüzü, YACL ayarları ve tam hazır ayar karşılaştırma tablosu. |
 | **[Geliştirici İç Mimarisi](Developer-Internals-tr)** | Architectury çoklu yükleyici mimarisi, mixin hattı, ağ protokolü ve nitelik yaşam döngüsü. |

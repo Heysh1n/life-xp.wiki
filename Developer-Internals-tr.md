@@ -1,12 +1,12 @@
 🌐 **Dil:** [English](Developer-Internals) | [Русский](Developer-Internals-ru) | [Türkçe](Developer-Internals-tr) · [← Wiki Ana Sayfa](Home-tr)
 
-# LIFE-XP 1.6.4 Geliştirici İç Mimarisi
+# LIFE-XP 1.6.5 Geliştirici İç Mimarisi
 
 > Durum: dahili geliştirici başvuru belgesi  
-> Kapsam: çoklu yükleyici mimarisi, Stonecutter hattı, mixin hattı, ağ protokolü, ritim balıkçılığı ve nitelik yaşam döngüsü  
+> Kapsam: çoklu yükleyici mimarisi, Stonecutter hattı, mixin hattı, ağ protokolü, balıkçılık mini oyunu ve nitelik yaşam döngüsü  
 > Çalışma zamanı temeli: Minecraft 1.21.1–26.3, Java 21 / Java 25, Architectury Loom + Stonecutter
 
-Bu belge, **LIFE-XP Challenge** 1.6.4 sürümünü güçlendiren dahili mühendislik mimarisini ve bayt kodu enjeksiyon hatlarını açıklar. Çapraz platform özellikleri, ağ paketleri, ritim balıkçılığı modları veya nitelik hatları üzerinde çalışan katkıda bulunanlar ve bakımcılar için hazırlanmıştır.
+Bu belge, **LIFE-XP Challenge** 1.6.5 sürümünü güçlendiren dahili mühendislik mimarisini ve bayt kodu enjeksiyon hatlarını açıklar. Çapraz platform özellikleri, ağ paketleri, balıkçılık mekanikleri veya nitelik hatları üzerinde çalışan katkıda bulunanlar ve bakımcılar için hazırlanmıştır.
 
 ---
 
@@ -19,25 +19,18 @@ LIFE-XP-Challenge-Architectury/
 ├── common/             # Kod tabanının %95'i: varlıklar, servisler, mixinler, eşyalar, config, balıkçılık, GUI
 │   └── src/main/java/com/hs1n/lifeXp_challenge/
 │       ├── client/
-│       │   ├── config/     # 5 YACL v3 sekmesi: LifeXpConfigScreen (canlı yeniden kurulum),
-│       │   │               # ConfigPresetsGeneralTab, ConfigAttributesTab,
-│       │   │               # ConfigFishingTab (dinamik 0–100% çapalar), ConfigFishingDuelTab
-│       │   ├── fishing/    # ActiveFishingScreen, ClientFishingScreenFactory, FishingDrawCanvas,
-│       │   │   │           # FishingMinigameScreen, OsuFishingScreen, DuelFishingScreen
-│       │   │   ├── piano/  # PianoBoardRenderer
-│       │   │   ├── osu/    # OsuArenaRenderer, OsuSessionController, OsuPalette
-│       │   │   └── duel/   # DuelEdgeBandRenderer, DuelEffectsRenderer, DuelHudRenderer, DuelSessionController
+│       │   ├── config/     # 4 YACL v3 sekmesi: LifeXpConfigScreen, ConfigPresetsGeneralTab,
+│       │   │               # ConfigAttributesTab, ConfigFishingTab
+│       │   ├── fishing/    # FishingScreen, ReelController, FishingDrawCanvas
 │       │   ├── gui/        # SingleplayerPresetScreen ve PresetSelectionScreen
 │       │   └── hud/        # LifeXpHudOverlay
 │       ├── command/        # Brigadier komutları (/lifexp)
-│       ├── config/         # LifeXpConfig, FishingMinigameConfig, LifeXpPresets, AttributeConfigNode
-│       │   └── fishing/    # FishingConfigCodec (v1–v5), FishingConfigDefaults, OsuSectionConfig, DuelSectionConfig
+│       ├── config/         # LifeXpConfig, FishingConfig, LifeXpPresets, AttributeConfigNode
 │       ├── data/           # LifeXpGlobalData (dünyaya bağlı hazır ayarlar ve Dual-Key Identity Linking)
-│       ├── fishing/        # FishingMinigameService, FishingModeRegistry, Piano/Osu/Duel işleyicileri ve üreteçleri
-│       │   └── session/    # FishingSession, FishingLootHelper, FishingRewardDistributor, FishingSessionTickValidator
+│       ├── fishing/        # FishingManager, FishingSession, FishingLoot, FishingCatchTier
 │       ├── item/           # Yaşam Şişesi, Dinamik XP Şişesi, Kalkan Çekirdeği
 │       ├── mixin/          # SpongePowered Mixin'leri (FishingHookMixin dahil)
-│       ├── network/        # S2C / C2S Paket işleyicileri (LifeXpNetworking ve FishingMinigamePayloads)
+│       ├── network/        # S2C / C2S Paket işleyicileri (LifeXpNetworking ve FishingPayloads)
 │       ├── registry/       # Architectury DeferredRegisters
 │       ├── service/        # PresetManager, Attribute, DeathTax, KillStreak, XpShield, XpHarvester vb.
 │       └── util/           # O(1) XP seviye/puan hesaplamaları
@@ -171,29 +164,26 @@ Bu yaklaşım güvenli serileştirme ve `1.21.x` ile `26.x` ekosistemleriyle tam
 
 ---
 
-## 7. Ritim Balıkçılığı Mimarisi ve İmleç Sınırlama
+## 7. Balıkçılık Mini Oyunu Mimarisi
 
-### Sunucu Yetkili Mod Seçimi (`ModeWeightPair` ve `FishingModeRegistry`)
+### Sunucu Oturum Yaşam Döngüsü (`FishingManager`, `FishingSession`, `FishingLoot`)
 
-* **`FishingMinigameService.tryStartMinigame`**, canlı `LifeXpConfig.INSTANCE.getFishing()` verisini okur (istemci↔entegre sunucu iş parçacığı görünürlüğü için `volatile` örnek/bayraklar/ağırlıklar), `FishingLootHelper` aracılığıyla vanilya balıkçılık ganimetini önceden belirler ve `FishingConfigDefaults.selectModeForCatch` ile modu deterministik olarak seçer.
-* **`ModeWeightPair.resolveEffective(osuEnabled, duelEnabled)`**, kalıcı JSON ağırlıklarını (`piano`, `osu_circles`, `duel`) normalleştirilmiş `0–100%` çapa ölçeğine eşler:
-  * `!osu && !duel` → `(100, 0, 0)` (0 çapa)
-  * `osu && !duel` → `(split1, 100 - split1, 0)` (1 çapa)
-  * `!osu && duel` → `(split1, 0, 100 - split1)` (1 çapa)
-  * `osu && duel` → `(split1, split2 - split1, 100 - split2)` (2 bağlantılı çapa, `0 <= split1 <= split2 <= 100`)
-  * Etkin `piano == 0%` olduğunda `selectModeForCatch` aktif bir ek modu garanti eder ve asla `PIANO`'ya geri düşmez.
-* **`FishingModeRegistry`**, her `FishingMinigameMode` (`PIANO`, `OSU_CIRCLES`, `DUEL`) değerini sunucu `FishingModeHandler` sınıfına eşler; **`ClientFishingScreenFactory`**, gelen `StartFishingMinigamePayload.modeId()` kimliğini `FishingMinigameScreen`, `OsuFishingScreen` veya `DuelFishingScreen` ekranlarına eşler (bilinmeyen modlarda güvenle iptal eder).
+* **`FishingHookMixin`**, `FishingHook.retrieve` (ve `autoStartOnBite` açıksa `catchingFish`) yöntemlerini yakalayarak `FishingManager.tryStart(...)` çağırır. Oturum aktifken `FishingHookMixin.tick` şamandırayı `FishingSession.hookAnchor` konumunda sabitler ve akıntının oturumu bozmaması için hızını sıfırlar.
+* **`FishingLoot.rollLoot`**, vanilya `BuiltInLootTables.FISHING` tablosunu önceden döndürür (*Deniz Şansı*, *Ayartma*, Açık Su ve `AnomalyAnglerCondition` korunur) ve `FishingLoot.classifyTier` avı `FishingCatchTier` (`JUNK`, `COMMON_FISH`, `TREASURE`, `RARE`) olarak sınıflandırır. `tier == JUNK && cfg.isSkipJunk()` ise `FishingLoot.deliverVanillaCatch` mini oyun açmadan avı anında verir.
+* **`FishingManager.tickServer`**, her sunucu tick'inde (`TickEvent.SERVER_POST`) oyuncunun durumunu/oyun modunu, şamandıra mesafesini (`<= 32` blok), yumuşak su toleransını (`waterLostGraceTicks`, varsayılan `20`), olta el/hotbar yuvasını ve oturum zaman aşımını (`maxDurationMs + 8000ms`) denetler.
+* **`FishingManager.handleFinish`**, geçen süreyi doğrular (`1500ms .. maxDurationMs + 5000ms`), `FAIL` / `SUCCESS` / `PERFECT` sonucunu uygular, `PERFECT` için isteğe bağlı ekstra `FISHING_TREASURE` ganimeti döndürür, `AdvancementService.addFishingXp` için `ExperienceSourceHelper.IS_FISHING_XP` ile XP verir, oltadan 1 dayanıklılık düşer ve `FishingPayloads.ResultPayload` gönderir.
 
-### İstemci Penceresi İmleç Sınırlama (`OsuFishingScreen`)
+### İstemci Simülasyonu ve Çok Sürümlü Çizim (`ReelController`, `FishingScreen`, `FishingDrawCanvas`)
 
-Aktif bir `OSU_CIRCLES` oturumu sırasında (`phase == PLAYING && !controller.isFinished()`), `OsuFishingScreen` açılışta imleci ortalar ve pencereli / Wayland / XWayland kurulumlarında çoklu monitöre kaçışı önlemek için her karede imleç koordinatlarını oyun penceresi sınırları (`[2, width - 3]` × `[2, height - 3]`) içinde tutar:
+* **`ReelController`**, `System.nanoTime()` delta süresine dayalı saf istemci fiziğini yürütür: sunucu `seed` değerine bağlı dikey balık hareketi, `Space` kontrollü yakalama bölgesi ataleti, gerginlik artışı/soğuması, dairesel makarada altın tasma yaylı periyodik balık hamleleri ve taze `Space` basışı tasma algılama (`onSpaceTap()`).
+* **`FishingScreen`**, duraklatmasız arayüzü (`isPauseScreen() == false`) Stonecutter `GuiGraphicsExtractor` (`>= 26.1`) ile `GuiGraphics` (`< 26.1`) farkını yalıtan ve daire/halka/yay/çizgi ilkellerini sağlayan `FishingDrawCanvas` üzerinden çizer.
 
-* **Minecraft `< 26.3` (`1.21.1`, `1.21.4`, `26.1`, `26.2`):** `Window.handle()` (`>= 26.1`) veya `Window.getWindow()` (`< 26.1`) ile **LWJGL GLFW** (`GLFW.glfwGetWindowSize`, `GLFW.glfwGetCursorPos`, `GLFW.glfwSetCursorPos`) kullanır.
-* **Minecraft `>= 26.3`:** Stonecutter `//? if >= 26.3` korumasıyla `Window.handle()` üzerinden `SDL_Window*` tutamacını alarak **LWJGL SDL3** (`org.lwjgl.sdl.SDLVideo.SDL_GetWindowSize`, `org.lwjgl.sdl.SDLMouse.SDL_GetMouseState`, `org.lwjgl.sdl.SDLMouse.SDL_WarpMouseInWindow`) kullanır.
-* Tüm imleç taşıma çağrıları, programlı imleç taşımayı yasaklayan katı Wayland birleştiricileri için güvenli bir `try / catch (Throwable ignored)` yedeği içine sarılıdır.
+### Balıkçılık Ağ Paketleri (`FishingPayloads`)
 
-### Dinamik YACL Ekran Yeniden Kurulumu (`LifeXpConfigScreen`)
-
-* `ConfigFishingDuelTab`, `osu.enabled` ve `duel.enabled` seçeneklerine `OptionEventListener.Event.STATE_CHANGE` dinleyicileri bağlar.
-* Her iki bayraktan birini değiştirmek `LifeXpConfigScreen.applyAndRebuild(...)` yöntemini çağırır; bu yöntem aktif `YACLScreen` üzerindeki bekleyen değerleri uygular (`screenInit` ile yakalanır), `LifeXpConfig.save()` ile kaydeder ve `ConfigFishingTab` sekmesinin `0`, `1` veya `2` çapa kaydırıcısını anında fiziksel olarak oluşturması veya gizlemesi için aynı sekmede ekran yeniden kurulumu zamanlar.
+| Paket | Yön | Amaç |
+|-------|:---:|------|
+| `fishing_start` (`StartPayload`) | S2C | `sessionId`, `seed`, `tierOrdinal`, XP ölçekli `catchZone`, `fishSpeed`, `tensionRate` ve `maxDurationMs` gönderir. |
+| `fishing_finish` (`FinishPayload`) | C2S | `sessionId`, `caught`, `perfect`, `elapsedMs`, `strikesLanded` ve `strikesMissed` bildirir. |
+| `fishing_result` (`ResultPayload`) | S2C | Sonuç kartı için yetkili sonuç, başarılı tasma sayısı, kazanılan/kaybedilen XP, av özeti ve `bonusDrop` bayrağını gönderir. |
+| `fishing_abort_c2s` / `fishing_abort_s2c` | C2S / S2C | `ESC`, hasar (`abortOnDamage`), olta değişimi, su kaybı veya zaman aşımında temiz iptal sağlar. |
 

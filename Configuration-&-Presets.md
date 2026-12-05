@@ -117,25 +117,34 @@ Tab-completion is supported. If preset lock is enabled and the world already has
 
 ## Client Settings (YACL)
 
-LIFE-XP includes a 5-tab in-game configuration GUI powered by **YetAnotherConfigLib (YACL) v3** (`Presets`, `General`, `Attributes`, `Rhythm Fishing`, and `Modes: osu! & Duel`). The screen is accessible through:
+LIFE-XP includes a 4-tab in-game configuration GUI powered by **YetAnotherConfigLib (YACL) v3** (`Presets`, `General`, `Attributes`, and `Fishing`). The screen is accessible through:
 - **Fabric:** Mod Menu → LIFE-XP Challenge → Configure
 - **NeoForge:** Mods list → LIFE-XP Challenge → Config
 
-### Rhythm Fishing Configuration (YACL)
+### Fishing Configuration (YACL)
 
-Rhythm fishing settings are split across two dedicated YACL tabs:
+![YACL Config: Fishing Tab](https://raw.githubusercontent.com/Heysh1n/life-xp/main/.github/media/fishing_config.gif)
 
-1. **Rhythm Fishing (`ConfigFishingTab`):**
-   - **General Fishing Settings:** Master toggle, Creative allowance, start countdown (`0–10s`), `autoStartOnBite`, bobber water-lost grace ticks, lane count (`2–6`), scroll speed, `abortOnDamage`, and rare catch announcements.
-   - **Mode Distribution (100%):** Dynamic split-anchor sliders directly below general settings (plus a collapsed per-tier override subgroup when `useTierModeWeights` is enabled):
-     - **0 extra modes enabled:** No anchor sliders are rendered — displays `Piano: 100% (other modes disabled)`.
-     - **1 extra mode enabled (`osu! Circles` or `Dance Duel`):** Renders **strictly 1 anchor slider** (`0–100%`, step `5`, formatted e.g. `65% (Piano: 65% | osu!: 35%)`).
-     - **Both extra modes enabled:** Renders **2 linked anchor sliders** (`0 <= split1 <= split2 <= 100`, formatted e.g. `Piano: X% | osu!: Y% | Duel: Z%`).
-   - **Hit Windows, Rewards, Network, Environment Timbres, and Per-Tier Pattern Settings** (`Junk` disabled by default).
-2. **Modes: osu! & Duel (`ConfigFishingDuelTab`):**
-   - **osu! Circles:** Enable toggle (`osu.enabled`, default `true`), approach ring time, circle radius, primary/secondary trigger keys (`Z`/`X`), and optional `D`/`F` key mirroring.
-   - **Dance Duel:** Enable toggle (`duel.enabled`, default `false`), per-tier feint ratios, visual calibration (`approachMs`, `edgeBandWidthPct`, `minGapMs`, `visualOffsetMs`, `colorblindMode`, `showCenterFish`, `legacyRings = true`), and fallback direction keys.
-   - Toggling `osu.enabled` or `duel.enabled` immediately saves changes and rebuilds the YACL screen in place so distribution anchors in the **Rhythm Fishing** tab physically appear or disappear.
+All fishing minigame settings live in the single **Fishing** tab (`ConfigFishingTab` → `FishingConfig`), organized into three groups:
+
+| Group | Setting | Config Key | Default | Range | Description |
+|-------|---------|-----------|:-------:|:-----:|-------------|
+| **General Fishing** | Enable Fishing Minigame | `enabled` | `true` | `bool` | Replaces instant retrieval on bite with `FishingScreen`. |
+| **General Fishing** | Auto-Start on Bite | `autoStartOnBite` | `false` | `bool` | Opens the minigame immediately when a fish bites without pressing Right Click. |
+| **General Fishing** | Skip Junk Catches | `skipJunk` | `false` | `bool` | Awards Junk catches instantly like vanilla without opening the minigame. |
+| **General Fishing** | Allow in Creative / Spectator | `allowInCreative` | `false` | `bool` | Permits launching the minigame in Creative or Spectator mode. |
+| **General Fishing** | Abort on Damage | `abortOnDamage` | `true` | `bool` | Taking damage cancels the catch safely without extra XP penalty. |
+| **General Fishing** | Announce Rare Catches | `announceRareCatch` | `false` | `bool` | Broadcasts a chat message when a player lands a Rare catch (or Perfect Treasure). |
+| **Reel & Tension Balance** | Difficulty Multiplier | `difficultyScale` | `1.0` | `0.5–2.0` | Scales fish movement speed and line tension buildup. |
+| **Reel & Tension Balance** | Catch Zone at Lvl 0 | `catchZoneStart` | `0.24` | `0.14–0.50` | Catch zone bar height fraction at level 0. |
+| **Reel & Tension Balance** | Catch Zone at Mid Lvl | `catchZoneMid` | `0.30` | `0.16–0.55` | Catch zone bar height fraction at `maxLevel / 2`. |
+| **Reel & Tension Balance** | Catch Zone at Max Lvl | `catchZoneEnd` | `0.38` | `0.18–0.60` | Catch zone bar height fraction at `maxLevel`. |
+| **XP & Bonus Drops** | Base Catch XP | `baseCatchXp` | `6` | `0–200` | Base XP granted on any successful catch (`+2` per landed strike, up to 5). |
+| **XP & Bonus Drops** | Perfect Bonus XP | `perfectBonusXp` | `20` | `0–500` | Extra XP awarded on a **Perfect** catch. |
+| **XP & Bonus Drops** | XP Lost on Fail | `xpLossOnFail` | `10` | `0–200` | XP deducted when the line snaps or timer expires (never below 0). |
+| **XP & Bonus Drops** | Perfect Bonus Drop Chance | `perfectBonusDropChance` | `0.85` | `0.0–1.0` | Chance for an extra `FISHING_TREASURE` loot roll on a **Perfect** catch. |
+
+> **JSON-only setting:** `waterLostGraceTicks` (default `20`, range `1–200`) sets how many consecutive ticks the bobber can be out of water before aborting the session.
 
 ### Available Client Toggles
 
@@ -181,25 +190,21 @@ The full config file is auto-generated at first launch and stored as `config/lif
     // ... 14 more attributes
   },
   "fishing": {
-    "configVersion": 5,
     "enabled": true,
-    "startCountdownSec": 3,
+    "allowInCreative": false,
     "autoStartOnBite": false,
-    "modeWeights": {
-      "piano": 65,
-      "osu_circles": 35,
-      "duel": 0
-    },
-    "useTierModeWeights": false,
-    "osu": {
-      "enabled": true,
-      "approachMs": 1000,
-      "circleRadiusPx": 22
-    },
-    "duel": {
-      "enabled": false,
-      "legacyRings": true
-    }
+    "skipJunk": false,
+    "abortOnDamage": true,
+    "announceRareCatch": false,
+    "catchZoneStart": 0.24,
+    "catchZoneMid": 0.30,
+    "catchZoneEnd": 0.38,
+    "difficultyScale": 1.0,
+    "perfectBonusDropChance": 0.85,
+    "baseCatchXp": 6,
+    "perfectBonusXp": 20,
+    "xpLossOnFail": 10,
+    "waterLostGraceTicks": 20
   }
 }
 ```

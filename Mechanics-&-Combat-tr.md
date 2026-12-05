@@ -2,7 +2,7 @@
 
 # ⚔ Mekanikler ve Savaş
 
-Bu sayfa LIFE-XP Challenge'ın temel oynanış sistemlerini ele alır: deneyiminin niteliklerini nasıl yönlendirdiğini, XP Kalkanı iksirinin seni nasıl koruduğunu, Seri Cinayetlerin ödülleri nasıl katladığını, Ritim Balıkçılığının nasıl çalıştığını ve HUD'un tüm bunları nasıl gösterdiğini inceler.
+Bu sayfa LIFE-XP Challenge'ın temel oynanış sistemlerini ele alır: deneyiminin niteliklerini nasıl yönlendirdiğini, XP Kalkanı iksirinin seni nasıl koruduğunu, Seri Cinayetlerin ödülleri nasıl katladığını, Makara ve Gerginlik Balıkçılığının nasıl çalıştığını ve HUD'un tüm bunları nasıl gösterdiğini inceler.
 
 ---
 
@@ -240,38 +240,47 @@ Bu özellik, geç oyunda savaşa veya keşfe girmeden bu kritik hayatta kalma e�
 
 ---
 
-## Ritim Balıkçılığı Mini Oyunları
+## Makara ve Gerginlik Balıkçılığı
 
-Vuran şamandırayı çekerken (veya `autoStartOnBite` etkinse balık vurduğunda otomatik olarak) oyun dünyasını duraklatmadan doğrudan ekran üzerinde canlı ve **sunucu yetkili bir ritim mini oyunu** başlar.
+![Balıkçılık Mini Oyunu: Dairesel Makara ve Misina Gerginliği](https://raw.githubusercontent.com/Heysh1n/life-xp/main/.github/media/fishing_minigame.gif)
 
-### Oyun Modları
+Vuran şamandırayı çekerken (veya `autoStartOnBite` etkinse balık vurduğunda otomatik olarak) oyun dünyasını duraklatmadan doğrudan ekran üzerinde canlı **`FishingScreen`** açılır. **`ESC`** tuşuna basmak avı iptal eder ve balığı serbest bırakır.
 
-| Mod | ID | Varsayılan Pay | Kontroller | Öne Çıkanlar |
-|-----|----|:--------------:|------------|--------------|
-| **Piyano (Piano)** | `piano` | **%65** *(Aktif)* | `D`, `F`, `J`, `K` *(değiştirilebilir, 2–6 şerit)* | Parlayan vuruş çizgisine doğru inen klasik düşen nota küreleri. |
-| **osu! Circles** | `osu_circles` | **%35** *(Aktif)* | İmleç üzerine getirme + `Sol`/`Sağ Tık`, `Z`/`X` veya isteğe bağlı `D`/`F` | Daralan yaklaşma halkaları, kombo numaralandırması, takip noktaları ve pencere içi imleç sınırlamasına sahip deterministik Vuruş Çemberleri. |
-| **Düello Dansı (Dance Duel)** | `duel` | **%0** *(Varsayılan kapalı)* | Yön tuşları *(değiştirilebilir)* | Yarı saydam kenar parıltı bantları, klasik merkez halkaları (`legacyRings = true`), renk körü modu ve görsel gecikme kalibrasyonu içeren isteğe bağlı 4 yönlü savuşturma ve aldatmaca modu. |
+### Temel Kontroller ve Mekanikler
 
-### Dinamik Mod Dağılım Çapaları (0–100%)
+1. **Dikey Derinlik ve Yakalama Bölgesi Çubuğu (Sol):**
+   - Balık işareti, av kademesine ve `difficultyScale` çarpanına bağlı bir hızla yukarı-aşağı hareket eder.
+   - Yakalama bölgesini yükseltmek için **`Space` basılı tut**, indirmek için **`Space` bırak**.
+   - Balığı yakalama bölgesi içinde tutmak makaranın dış ilerleme yayını (`%0` → `%100`) doldurur; dışarı kaçması ilerlemeyi yavaşça düşürür.
+   - Yakalama bölgesinin yüksekliği XP seviyenle doğrusal olarak büyür (`catchZoneStart` Seviye 0'da `0.24` → `catchZoneMid` %50'de `0.30` → `catchZoneEnd` `maxLevel`'da `0.38`).
+2. **Misina Gerginlik Göstergesi (Orta-Sol):**
+   - **`Space`** basılı tutmak gerginliği artırır (yeşil → sarı → kırmızı); bırakmak gerginliği düşürür.
+   - **`%100`** gerginliğe ulaşmak misinayı koparır (`FAIL`). **`%90+`** seviyesine çıkmak **Mükemmel** bonusunu bozar.
+3. **Dairesel Makara ve `Space` Tasmaları (Sağ):**
+   - Dönen makara kadranı dış çemberinde genel yakalama ilerlemeni gösterir.
+   - Balık periyodik olarak **hamle yapar** — gerginlik daha hızlı yükselir, makara ibresi hızlanır ve kadran üzerinde parlayan altın bir yay belirir.
+   - İbre altın yayı geçerken **`Space` tuşuna tek dokunuş** yaparak **Tasma** indir: **`+%14` ilerleme** verir, **`-%30` gerginlik** boşaltır, hamleyi durdurur ve tasma başına **`+2` bonus XP** kazandırır (en fazla 5 tasma).
+   - Hamle sırasında altın yayın dışında `Space`'e basmak **`+%15` gerginlik** ekler ve **Mükemmel** derecesini bozar.
 
-Mod seçilme olasılıkları, doğrudan **Ritim Balıkçılığı** sekmesinde **tek bir `0–100%` ölçeğindeki dinamik bölünme çapaları** kullanılarak yapılandırılır (hem küresel ayarlar hem de **Çöp**, **Normal Balık**, **Hazine** ve **Nadir Av** kademeleri için isteğe bağlı geçersiz kılmalar):
+### Av Kademeleri
 
-- **Ek mod etkin değil (`!osu && !duel`):** Çapa kaydırıcısı gösterilmez (`%100 Piyano`).
-- **1 ek mod etkin (`osu! Circles` veya `Düello Dansı`):** **1 bölünme çapası** gösterilir (`0–100%`, adım `5`; varsayılan `%65 Piyano / %35 osu!`). Çapayı `%0` yapmak Piyano'ya düşmeden ek modu garanti eder.
-- **Her iki ek mod etkin (`osu && duel`):** **2 bağlantılı çapa** gösterilir (`0 <= split1 <= split2 <= 100`):
-  - `Piyano = split1`
-  - `osu! Circles = split2 - split1`
-  - `Düello Dansı = 100 - split2`
-  - `split1`'i `split2`'nin ötesine sürüklemek `split2`'yi otomatik yukarı iter; `split2`, `split1`'in altına düşemez.
+Ganimet vanilya balıkçılık tablolarından önceden belirlenir (*Deniz Şansı*, *Ayartma*, Açık Su ve ***Anomali Balıkçısı*** korunur) ve dört kademeye ayrılır (`FishingCatchTier`):
 
-**Modlar: osu! ve Düello** sekmesinde `osu.enabled` veya `duel.enabled` açılıp kapatıldığında ayarlar anında kaydedilir ve YACL ekranı yerinde yeniden kurulur; böylece çapalar menüyü kapatmadan fiziksel olarak belirir veya kaybolur.
+| Kademe | Yapılandırma Anahtarı | Balık Hızı | Gerginlik Hızı | Süre Sınırı |
+|--------|-----------------------|:----------:|:--------------:|:-----------:|
+| **Çöp** | `junk` | `0.55×` | `0.70×` | `18s` |
+| **Normal Balık** | `common_fish` | `0.85×` | `0.90×` | `22s` |
+| **Hazine** | `treasure` | `1.15×` | `1.15×` | `26s` |
+| **Nadir Av** | `rare` | `1.45×` | `1.35×` | `30s` |
 
-### Av Kademeleri, Pencereler ve Ödüller
+> **İpucu:** Çöp avlarını `FishingScreen` açmadan vanilya gibi anında almak için Balıkçılık ayar sekmesinde `skipJunk` seçeneğini etkinleştirin.
 
-- **Başlangıç Geri Sayımı ve Otomatik Başlatma:** Yapılandırılabilir geri sayım (`3 → 2 → 1 → BAŞLA!`, varsayılan `3s`) çekiş anındaki kazara ıskaları önler; `autoStartOnBite` isteğe bağlı olarak balık vurduğu anda mini oyunu tetikler.
-- **Çöp Varsayılan Olarak Atlanır:** **Çöp** kademesinde mini oyun varsayılan olarak kapalıdır — önceden belirlenen çöp ganimeti, tablolar yeniden döndürülmeden vanilya gibi anında verilir.
-- **XP Ölçekli İsabet Pencereleri ve Bahisler:** İsabet pencereleri oyuncu XP seviyesine göre enterpole edilir (varsayılan Seviye 0: **±50 ms Mükemmel** / **±110 ms İyi**). Kombolar av XP'sini **2.0×**'e kadar ölçekler, kaçırılan notalar XP düşer (asla 0'ın altına inmez) ve **Mükemmel** bitirişler bonus XP ile yükseltilmiş hazine düşme şansı kazandırır.
-- **Ortam Tınıları ve Hile Koruması:** Nota Bloğu tınıları balıkçılık ortamına uyar (`ocean` → `bell`, `river` → `harp`, `swamp` → `bass`, `warm_water` → `flute`, `cave` → `chime`). Sunucu vanilya ganimetini önceden belirler, şamandırayı yumuşak su toleransıyla sabitler, toplu girdileri oturum tohumuna göre deterministik olarak doğrular, hasar alındığında temiz biçimde iptal eder (`abortOnDamage`) ve modu olmayan istemciler için vanilya balıkçılığa geri döner.
+### Sonuçlar, XP Bahisleri ve Anomali Balıkçısı
+
+- **Başarı:** Önceden belirlenen av + `baseCatchXp` (varsayılan `6`) + başarılı her tasma için `+2` XP (en fazla `+10` XP) verir.
+- **Mükemmel** *(kaçırılan tasma yok ve gerginlik `%90` altında kaldı)*: `perfectBonusXp` (varsayılan `+20` XP) ekler ve `perfectBonusDropChance` (`%85`) olasılıkla ekstra bir `FISHING_TREASURE` ganimeti döndürür. ***Anomali Balıkçısı*** büyüsüyle bu ekstra hazine zarından **Yaşam Şişesi**, **Dinamik XP Şişesi** ve **Kalkan Çekirdeği** de düşebilir.
+- **Başarısız** *(misina `%100` gerginlikte koparsa veya süre dolarsa)*: Balık kaçar ve `xpLossOnFail` XP düşülür (varsayılan `10`, asla `0`'ın altına inmez).
+- **Sunucu Koruması:** `FishingScreen` açıkken `FishingHookMixin` şamandırayı yerinde sabitler, böylece su akıntıları oturumu bozmaz. Sunucu oturum süresini, su yakınlığını (`waterLostGraceTicks`, varsayılan `20`), olta/hotbar yuvasını doğrular, hasarda ekstra XP cezası olmadan iptal eder (`abortOnDamage`) ve modu olmayan istemcilerde vanilya balıkçılığa döner.
 
 ---
 

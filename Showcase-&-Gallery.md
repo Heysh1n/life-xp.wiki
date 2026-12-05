@@ -2,27 +2,15 @@
 
 # 📸 Showcase & Gallery
 
-A complete visual showcase of **LIFE-XP Challenge** gameplay, rhythm fishing minigames, XP Harvester mechanics, progression scaling, and YACL v3 configuration screens.
+A complete visual showcase of **LIFE-XP Challenge** gameplay, the reel-and-tension fishing minigame, XP Harvester mechanics, progression scaling, and YACL v3 configuration screens.
 
 ---
 
-## 1. Rhythm Fishing Minigames
+## 1. Reel & Tension Fishing
 
-### osu! Hit Circles Mode
-![Rhythm Fishing: osu! Hit Circles mode](https://raw.githubusercontent.com/Heysh1n/life-xp/main/.github/media/fishing-osu.gif)
-*Rhythm Fishing: osu! Hit Circles mode — deterministic hit circles with shrinking approach rings, combo numbering, follow points, and window-bounded cursor containment.*
-
-### Piano Lanes Mode
-![Rhythm Fishing: Piano lanes mode](https://raw.githubusercontent.com/Heysh1n/life-xp/main/.github/media/fishing-piano.gif)
-*Rhythm Fishing: Piano lanes mode — classic falling note bubbles across 2–6 rebindable lanes.*
-
-### Dance Duel Mode
-![Rhythm Fishing: Dance Duel mode](https://raw.githubusercontent.com/Heysh1n/life-xp/main/.github/media/fishing-duel.gif)
-*Rhythm Fishing: Dance Duel mode — optional 4-direction parry & feint minigame with translucent edge bands and classic center rings.*
-
-### Result & Combo Multiplier Screen
-![Rhythm Fishing: Result & Combo Multiplier screen](https://raw.githubusercontent.com/Heysh1n/life-xp/main/.github/media/fishing-result.png)
-*Rhythm Fishing: Result & Combo Multiplier screen — authoritative server grading, accuracy breakdown, XP stakes, and Perfect bonus rewards.*
+### Circular Reel, Depth Bar & `Space` Strikes
+![Fishing Minigame: Circular Reel & Line Tension](https://raw.githubusercontent.com/Heysh1n/life-xp/main/.github/media/fishing_minigame.gif)
+*Fishing Minigame — non-pausing `FishingScreen` with a vertical depth/catch-zone bar, line tension meter, circular reel dial with golden `Space` strike arcs during fish surges, and end-of-catch result card.*
 
 ---
 
@@ -52,11 +40,6 @@ A complete visual showcase of **LIFE-XP Challenge** gameplay, rhythm fishing min
 ![World-Bound Preset Selection Screen](https://raw.githubusercontent.com/Heysh1n/life-xp/main/.github/media/ui-preset-select.png)
 *World-Bound Preset Selection Screen — singleplayer recommendation (`Vanilla+`) and full difficulty preset carousel.*
 
-### YACL Config: Dynamic Mode Anchors (0–100%)
-![YACL Config: Dynamic Mode Anchors (0–100%)](https://raw.githubusercontent.com/Heysh1n/life-xp/main/.github/media/ui-config-anchors.png)
-*YACL Config: Dynamic Mode Anchors (0–100%) — single-scale mode distribution in the Rhythm Fishing tab (`0`, `1`, or `2` linked anchors depending on active modes).*
-
-### YACL Config: osu! Circles & Duel Settings
-![YACL Config: osu! Circles & Duel Settings](https://raw.githubusercontent.com/Heysh1n/life-xp/main/.github/media/ui-config-modes.png)
-*YACL Config: osu! Circles & Duel Settings — mode enable toggles with instant anchor rebuild and per-mode gameplay/visual calibration.*
-
+### YACL Config: Fishing Tab
+![YACL Config: Fishing Tab](https://raw.githubusercontent.com/Heysh1n/life-xp/main/.github/media/fishing_config.gif)
+*YACL Config: Fishing Tab (`ConfigFishingTab`) — general toggles (`enabled`, `autoStartOnBite`, `skipJunk`, `abortOnDamage`), reel/tension difficulty & XP-scaled catch zone, and XP/Perfect bonus drop rewards.*

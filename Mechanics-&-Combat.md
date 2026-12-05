@@ -2,7 +2,7 @@
 
 # ⚔ Mechanics & Combat
 
-This page covers the core gameplay systems of LIFE-XP Challenge: how your experience drives your attributes, how the XP-Shield potion protects you, how Kill Streaks amplify your rewards, how Rhythm Fishing works, and how the HUD communicates it all.
+This page covers the core gameplay systems of LIFE-XP Challenge: how your experience drives your attributes, how the XP-Shield potion protects you, how Kill Streaks amplify your rewards, how Reel & Tension Fishing works, and how the HUD communicates it all.
 
 ---
 
@@ -240,38 +240,47 @@ This provides a late-game renewable source for these critical survival items wit
 
 ---
 
-## Rhythm Fishing Minigames
+## Reel & Tension Fishing
 
-Reeling in a biting bobber (or automatically on bite when `autoStartOnBite` is enabled) launches a live, non-pausing **server-authoritative rhythm minigame** directly over the game world.
+![Fishing Minigame: Circular Reel & Line Tension](https://raw.githubusercontent.com/Heysh1n/life-xp/main/.github/media/fishing_minigame.gif)
 
-### Game Modes
+Reeling in a biting bobber (or automatically on bite when `autoStartOnBite` is enabled) opens the live, non-pausing **`FishingScreen`** directly over the game world. Pressing **`ESC`** cancels the catch and lets the fish go.
 
-| Mode | ID | Default Share | Controls | Highlights |
-|------|----|:-------------:|----------|------------|
-| **Piano** | `piano` | **65%** *(Active)* | `D`, `F`, `J`, `K` *(rebindable, 2–6 lanes)* | Classic falling note bubbles descending toward a glowing hit line. |
-| **osu! Circles** | `osu_circles` | **35%** *(Active)* | Cursor hover + `LMB`/`RMB`, `Z`/`X`, or optional `D`/`F` | Deterministic Hit Circles with shrinking approach rings, combo numbering, follow points, and window-bounded cursor containment. |
-| **Dance Duel** | `duel` | **0%** *(Disabled by default)* | Arrow keys *(rebindable)* | Optional 4-direction parry & feint mode with translucent screen-edge glow bands, classic center rings (`legacyRings = true`), colorblind mode, and visual offset calibration. |
+### Core Controls & Mechanics
 
-### Dynamic Mode Distribution Anchors (0–100%)
+1. **Vertical Depth & Catch Zone Bar (Left):**
+   - The fish marker moves vertically at a speed determined by catch tier and `difficultyScale`.
+   - **Hold `Space`** to raise the catch zone; **release `Space`** to let it sink.
+   - Keeping the fish inside the catch zone fills the catch progress arc around the reel (`0%` → `100%`). Letting the fish escape the zone slowly drains progress.
+   - Your catch zone height scales linearly with your XP level (`catchZoneStart` `0.24` at Lvl 0 → `catchZoneMid` `0.30` at 50% → `catchZoneEnd` `0.38` at `maxLevel`).
+2. **Line Tension Gauge (Center-Left):**
+   - Holding **`Space`** builds line tension (shifts from green → amber → red); releasing **`Space`** cools it down.
+   - Reaching **`100%`** tension snaps the line (`FAIL`). Reaching **`90%+`** forfeits the **Perfect** bonus.
+3. **Circular Reel & `Space` Strikes (Right):**
+   - A spinning reel dial displays your overall catch progress along its outer rim.
+   - Periodically the fish **surges** — tension climbs faster, the reel needle accelerates, and a glowing golden sweet-spot arc appears on the dial.
+   - **Tap `Space`** cleanly as the needle crosses the gold arc to land a **Strike**: grants **`+14%` progress**, vents **`-30%` tension**, calms the surge, and awards **`+2` bonus XP** per strike (up to 5 strikes).
+   - Tapping `Space` outside the gold arc during a surge adds **`+15%` tension** and forfeits **Perfect**.
 
-Mode selection chances are configured directly in the **Rhythm Fishing** tab using **dynamic split anchors on a single `0–100%` scale** (for both global settings and optional per-tier overrides across **Junk**, **Common Fish**, **Treasure**, and **Rare Catch**):
+### Catch Tiers
 
-- **No extra modes enabled (`!osu && !duel`):** No anchor sliders are shown (`100% Piano`).
-- **1 extra mode enabled (`osu! Circles` or `Dance Duel`):** Displays **1 split anchor** (`0–100%`, step `5`; default `65% Piano / 35% osu!`). Setting the anchor to `0%` guarantees the extra mode with zero fallback to Piano.
-- **Both extra modes enabled (`osu && duel`):** Displays **2 linked anchors** (`0 <= split1 <= split2 <= 100`):
-  - `Piano = split1`
-  - `osu! Circles = split2 - split1`
-  - `Dance Duel = 100 - split2`
-  - Dragging `split1` past `split2` automatically pushes `split2` up; `split2` cannot drop below `split1`.
+Loot is pre-rolled from vanilla fishing loot tables (preserving *Luck of the Sea*, *Lure*, Open Water, and ***Anomaly Angler***) and classified into four tiers (`FishingCatchTier`):
 
-Toggling `osu.enabled` or `duel.enabled` on the **Modes: osu! & Duel** tab immediately saves and rebuilds the YACL screen so anchors physically appear or disappear without reopening the menu.
+| Tier | Config Key | Fish Speed | Tension Rate | Time Limit |
+|------|------------|:----------:|:------------:|:----------:|
+| **Junk** | `junk` | `0.55×` | `0.70×` | `18s` |
+| **Common Fish** | `common_fish` | `0.85×` | `0.90×` | `22s` |
+| **Treasure** | `treasure` | `1.15×` | `1.15×` | `26s` |
+| **Rare Catch** | `rare` | `1.45×` | `1.35×` | `30s` |
 
-### Catch Tiers, Windows & Rewards
+> **Tip:** Enable `skipJunk` in the Fishing config tab to award Junk catches immediately like vanilla without opening `FishingScreen`.
 
-- **Pre-Start Countdown & Auto-Start:** A configurable countdown (`3 → 2 → 1 → GO!`, default `3s`) prevents accidental misses on reel-in; `autoStartOnBite` optionally triggers the minigame the instant a fish bites.
-- **Junk Skipped by Default:** The **Junk** tier has the minigame disabled out of the box—pre-rolled junk loot is awarded immediately like vanilla without rerolling loot tables.
-- **XP-Scaled Hit Windows & Stakes:** Hit windows interpolate by player XP level (default Level 0: **±50 ms Perfect** / **±110 ms Good**). Combos scale catch XP up to **2.0×**, misses deduct XP (never below 0), and **Perfect** finishes grant bonus XP plus an upgraded treasure drop chance.
-- **Environment Timbres & Anti-Cheat:** Note Block timbres match the fishing environment (`ocean` → `bell`, `river` → `harp`, `swamp` → `bass`, `warm_water` → `flute`, `cave` → `chime`). The server pre-rolls vanilla loot, freezes the bobber with a soft water grace period, validates batched inputs deterministically against the session seed, aborts cleanly on damage (`abortOnDamage`), and falls back to vanilla fishing for clients without the mod.
+### Outcomes, XP Stakes & Anomaly Angler
+
+- **Success:** Awards the pre-rolled catch + `baseCatchXp` (default `6`) + `+2` XP per landed strike (up to `+10` XP).
+- **Perfect** *(caught with zero missed strikes and tension below `90%`)*: Adds `perfectBonusXp` (default `+20` XP) and rolls `perfectBonusDropChance` (default `85%`) for an extra `FISHING_TREASURE` loot roll. When fishing with ***Anomaly Angler***, this extra treasure roll can also yield **Life Bottles**, **Dynamic XP Bottles**, and **Shield Cores**.
+- **Fail** *(line snaps at `100%` tension or timer expires)*: Fish escapes and deducts `xpLossOnFail` XP (default `10`, never below `0`).
+- **Server Protection:** While `FishingScreen` is active, `FishingHookMixin` freezes the bobber in place so water currents don't break the session. The server verifies session duration, water proximity (`waterLostGraceTicks`, default `20`), rod/hotbar state, aborts safely on damage (`abortOnDamage`) without extra XP penalty, and falls back to vanilla fishing for clients without the mod.
 
 ---
 

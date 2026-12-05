@@ -2,12 +2,12 @@
 
 # 🌟 LIFE-XP Challenge — Wiki
 
-> **Version:** 1.6.4  
+> **Version:** 1.6.5  
 > **Minecraft:** 1.21.1, 1.21.4, 26.1, 26.2, 26.3  
 > **Platforms:** Fabric & NeoForge (Architectury + Stonecutter)  
 > **Java:** 21+ (`1.21.x`) / 25+ (`26.x`)  
 > **Dependencies:** Architectury API, YetAnotherConfigLib (YACL) v3  
-> **Optional:** Mod Menu (Fabric), JEI / EMI (for in-game recipe browsing)  
+> **Optional:** Mod Menu (Fabric), JEI (for in-game recipe browsing)  
 > **Repository:** [Heysh1n/life-xp](https://github.com/Heysh1n/life-xp)
 
 ---
@@ -18,16 +18,16 @@
 
 In vanilla Minecraft, experience is a disposable currency for enchanting. LIFE-XP transforms it into your **vital lifeforce**: lose your levels, lose your power. The mod features a configurable level cap (default 1000), dynamic atmospheric peril, intelligent death penalties, and a full alchemy system for protective potions.
 
-### What's New in 1.6.4
+### What's New in 1.6.5
 
-Version 1.6.4 introduces multi-mode **Rhythm Fishing Minigames** with dynamic `0–100%` anchor distribution, **World-Bound Presets**, **Dual-Key Identity Linking**, and full **Minecraft 1.21.1–26.3** (including SDL3 cursor support on `26.3`) compatibility.
+Version 1.6.5 introduces a streamlined **Reel & Tension Fishing** minigame, simplifies configuration to a single YACL **Fishing** tab, and retains **World-Bound Presets**, **Dual-Key Identity Linking**, and full **Minecraft 1.21.1–26.3** compatibility.
 
 | Area | Change |
 |------|--------|
-| 🎣 **Rhythm Fishing Minigames** | Three server-authoritative rhythm modes (**Piano**, **osu! Circles**, and optional **Dance Duel**). Mode selection chances are configured in the **Rhythm Fishing** tab via dynamic `0–100%` split anchors (`0`, `1`, or `2` linked anchors depending on enabled modes; default `65% Piano / 35% osu!`, Duel disabled by default). |
+| 🎣 **Reel & Tension Fishing** | Non-pausing `FishingScreen` featuring a vertical depth/catch-zone bar, a line tension meter (snaps at `100%`), and a circular reel dial with `Space` strikes during fish surges. Catch zone scales with player XP level; **Perfect** catches grant bonus XP and an 85% chance for an extra `FISHING_TREASURE` drop. |
+| ⚙️ **Simplified Fishing Config** | All fishing options live in a single YACL v3 **Fishing** tab (`ConfigFishingTab` / `FishingConfig`): toggle, `autoStartOnBite`, `skipJunk`, `difficultyScale`, XP-scaled catch zone, and XP/drop rewards. |
 | 🎚️ **World-Bound Presets & Singleplayer UI** | Presets are saved per world in `LifeXpGlobalData` and re-applied automatically on server start. Singleplayer/LAN hosts get a streamlined `SingleplayerPresetScreen` recommending `Vanilla+`; dedicated servers restrict selection to OP level 2 via `PresetManager`. |
 | 🔗 **Dual-Key Identity Linking** | Player progression is indexed simultaneously by **UUID** and lowercased **username** so hybrid/offline servers (e.g., Ely.by) and official name changes never lose progress. |
-| 🖥️ **Minecraft 26.3 & SDL3 Support** | Full Stonecutter support across `1.21.1`, `1.21.4`, `26.1`, `26.2`, and `26.3`, including `OsuFishingScreen` cursor window containment via GLFW (`< 26.3`) and SDL3 (`org.lwjgl.sdl`, `>= 26.3`). |
 
 ### What's New in 1.6.1
 
@@ -87,8 +87,8 @@ LIFE-XP is fully server-authoritative. All attribute scaling, death tax, and shi
 
 | Page | Description |
 |------|-------------|
-| **[Showcase & Gallery](Showcase-&-Gallery)** | Full gallery of gameplay GIFs and UI screenshots (Rhythm Fishing, XP Harvester, Combat Scaling, Presets & YACL). |
-| **[Mechanics & Combat](Mechanics-&-Combat)** | Attribute scaling math, Rhythm Fishing, XP-Shield alchemy, Kill Streaks, Smart Death Tax, HUD system. |
+| **[Showcase & Gallery](Showcase-&-Gallery)** | Full gallery of gameplay GIFs and UI screenshots (Reel & Tension Fishing, XP Harvester, Combat Scaling, Presets & YACL). |
+| **[Mechanics & Combat](Mechanics-&-Combat)** | Attribute scaling math, Reel & Tension Fishing, XP-Shield alchemy, Kill Streaks, Smart Death Tax, HUD system. |
 | **[Items & Artifacts](Items-&-Artifacts)** | Shield Core, Life Bottle, Dynamic XP Bottle — crafting, usage, and mechanics. |
 | **[Configuration & Presets](Configuration-&-Presets)** | Preset system, first-join GUI, YACL settings, and the full preset comparison table. |
 | **[Developer Internals](Developer-Internals)** | Architectury multi-loader architecture, mixin pipeline, network protocol, and attribute lifecycle. |

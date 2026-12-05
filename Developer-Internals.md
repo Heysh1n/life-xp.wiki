@@ -1,12 +1,12 @@
 🌐 **Language:** [English](Developer-Internals) | [Русский](Developer-Internals-ru) | [Türkçe](Developer-Internals-tr) · [← Wiki Home](Home)
 
-# LIFE-XP 1.6.4 Developer Internals
+# LIFE-XP 1.6.5 Developer Internals
 
 > Status: internal developer reference  
-> Scope: multi-loader architecture, Stonecutter pipeline, mixin pipeline, networking, rhythm fishing, and attribute lifecycle  
+> Scope: multi-loader architecture, Stonecutter pipeline, mixin pipeline, networking, fishing minigame, and attribute lifecycle  
 > Runtime baseline: Minecraft 1.21.1–26.3, Java 21 / Java 25, Architectury Loom + Stonecutter
 
-This document describes the internal engineering architecture and bytecode injection pipelines powering **LIFE-XP Challenge** version 1.6.4. It is intended for contributors and maintainers working on cross-platform features, networking payloads, rhythm fishing modes, or attribute pipelines.
+This document describes the internal engineering architecture and bytecode injection pipelines powering **LIFE-XP Challenge** version 1.6.5. It is intended for contributors and maintainers working on cross-platform features, networking payloads, fishing mechanics, or attribute pipelines.
 
 ---
 
@@ -19,25 +19,18 @@ LIFE-XP-Challenge-Architectury/
 ├── common/             # 95% of codebase: entities, services, mixins, items, config, fishing, GUI
 │   └── src/main/java/com/hs1n/lifeXp_challenge/
 │       ├── client/
-│       │   ├── config/     # 5 YACL v3 tabs: LifeXpConfigScreen (live rebuild),
-│       │   │               # ConfigPresetsGeneralTab, ConfigAttributesTab,
-│       │   │               # ConfigFishingTab (dynamic 0–100% anchors), ConfigFishingDuelTab
-│       │   ├── fishing/    # ActiveFishingScreen, ClientFishingScreenFactory, FishingDrawCanvas,
-│       │   │   │           # FishingMinigameScreen, OsuFishingScreen, DuelFishingScreen
-│       │   │   ├── piano/  # PianoBoardRenderer
-│       │   │   ├── osu/    # OsuArenaRenderer, OsuSessionController, OsuPalette
-│       │   │   └── duel/   # DuelEdgeBandRenderer, DuelEffectsRenderer, DuelHudRenderer, DuelSessionController
+│       │   ├── config/     # 4 YACL v3 tabs: LifeXpConfigScreen, ConfigPresetsGeneralTab,
+│       │   │               # ConfigAttributesTab, ConfigFishingTab
+│       │   ├── fishing/    # FishingScreen, ReelController, FishingDrawCanvas
 │       │   ├── gui/        # SingleplayerPresetScreen & PresetSelectionScreen
 │       │   └── hud/        # LifeXpHudOverlay
 │       ├── command/        # Brigadier commands (/lifexp)
-│       ├── config/         # LifeXpConfig, FishingMinigameConfig, LifeXpPresets, AttributeConfigNode
-│       │   └── fishing/    # FishingConfigCodec (v1–v5), FishingConfigDefaults, OsuSectionConfig, DuelSectionConfig
+│       ├── config/         # LifeXpConfig, FishingConfig, LifeXpPresets, AttributeConfigNode
 │       ├── data/           # LifeXpGlobalData (world-bound presets & Dual-Key Identity Linking)
-│       ├── fishing/        # FishingMinigameService, FishingModeRegistry, Piano/Osu/Duel handlers & generators
-│       │   └── session/    # FishingSession, FishingLootHelper, FishingRewardDistributor, FishingSessionTickValidator
+│       ├── fishing/        # FishingManager, FishingSession, FishingLoot, FishingCatchTier
 │       ├── item/           # Life Bottle, Dynamic XP Bottle, Shield Core
 │       ├── mixin/          # SpongePowered Mixins (incl. FishingHookMixin)
-│       ├── network/        # S2C / C2S Packet handlers (LifeXpNetworking & FishingMinigamePayloads)
+│       ├── network/        # S2C / C2S Packet handlers (LifeXpNetworking & FishingPayloads)
 │       ├── registry/       # Architectury DeferredRegisters
 │       ├── service/        # PresetManager, Attribute, DeathTax, KillStreak, XpShield, XpHarvester, etc.
 │       └── util/           # O(1) XP level/points calculation
@@ -171,29 +164,26 @@ This approach guarantees safe serialization and compatibility with the `1.21.x` 
 
 ---
 
-## 7. Rhythm Fishing Architecture & Cursor Clamping
+## 7. Fishing Minigame Architecture
 
-### Server-Authoritative Mode Selection (`ModeWeightPair` & `FishingModeRegistry`)
+### Server Session Lifecycle (`FishingManager`, `FishingSession`, `FishingLoot`)
 
-* **`FishingMinigameService.tryStartMinigame`** reads live `LifeXpConfig.INSTANCE.getFishing()` (`volatile` instance/flags/weights for client↔integrated-server thread visibility), pre-rolls vanilla fishing loot via `FishingLootHelper`, and picks the mode deterministically via `FishingConfigDefaults.selectModeForCatch`.
-* **`ModeWeightPair.resolveEffective(osuEnabled, duelEnabled)`** maps persisted JSON weights (`piano`, `osu_circles`, `duel`) onto a normalized `0–100%` anchor scale:
-  * `!osu && !duel` → `(100, 0, 0)` (0 anchors)
-  * `osu && !duel` → `(split1, 100 - split1, 0)` (1 anchor)
-  * `!osu && duel` → `(split1, 0, 100 - split1)` (1 anchor)
-  * `osu && duel` → `(split1, split2 - split1, 100 - split2)` (2 linked anchors, `0 <= split1 <= split2 <= 100`)
-  * When effective `piano == 0%`, `selectModeForCatch` guarantees an active extra mode and never falls back to `PIANO`.
-* **`FishingModeRegistry`** maps each `FishingMinigameMode` (`PIANO`, `OSU_CIRCLES`, `DUEL`) to its server `FishingModeHandler`; **`ClientFishingScreenFactory`** maps incoming `StartFishingMinigamePayload.modeId()` to `FishingMinigameScreen`, `OsuFishingScreen`, or `DuelFishingScreen` (aborting safely on unknown modes).
+* **`FishingHookMixin`** intercepts `FishingHook.retrieve` (and `catchingFish` when `autoStartOnBite` is enabled) to call `FishingManager.tryStart(...)`. While a session is active, `FishingHookMixin.tick` pins the bobber to `FishingSession.hookAnchor` and zeroes velocity so water currents do not abort the catch.
+* **`FishingLoot.rollLoot`** pre-rolls vanilla `BuiltInLootTables.FISHING` (preserving *Luck of the Sea*, *Lure*, Open Water, and `AnomalyAnglerCondition`), and `FishingLoot.classifyTier` maps the catch to `FishingCatchTier` (`JUNK`, `COMMON_FISH`, `TREASURE`, `RARE`). If `tier == JUNK && cfg.isSkipJunk()`, `FishingLoot.deliverVanillaCatch` completes immediately like vanilla.
+* **`FishingManager.tickServer`** runs every server tick (`TickEvent.SERVER_POST`) to enforce player survival/gamemode, bobber distance (`<= 32` blocks), soft water proximity (`waterLostGraceTicks`, default `20`), rod hand & hotbar slot consistency, and session timeout (`maxDurationMs + 8000ms`).
+* **`FishingManager.handleFinish`** validates elapsed wall-clock timing (`1500ms .. maxDurationMs + 5000ms`), applies `FAIL` / `SUCCESS` / `PERFECT` outcomes, rolls optional `FISHING_TREASURE` bonus loot on `PERFECT`, awards XP with `ExperienceSourceHelper.IS_FISHING_XP` tagged for `AdvancementService.addFishingXp`, damages the rod, and sends `FishingPayloads.ResultPayload`.
 
-### Client Window Cursor Containment (`OsuFishingScreen`)
+### Client Simulation & Cross-Version Rendering (`ReelController`, `FishingScreen`, `FishingDrawCanvas`)
 
-During an active `OSU_CIRCLES` session (`phase == PLAYING && !controller.isFinished()`), `OsuFishingScreen` centers the cursor on open and clamps cursor coordinates inside the game window bounds (`[2, width - 3]` × `[2, height - 3]`) every frame to prevent multi-monitor escape in windowed / Wayland / XWayland setups:
+* **`ReelController`** encapsulates pure client physics driven by `System.nanoTime()` delta time: vertical fish motion seeded by server `seed`, `Space`-controlled catch zone inertia, tension buildup/cooldown, periodic fish surges with a golden strike arc on the circular reel, and fresh `Space` tap strike detection (`onSpaceTap()`).
+* **`FishingScreen`** renders the non-pausing overlay (`isPauseScreen() == false`) via `FishingDrawCanvas`, which isolates the Stonecutter `GuiGraphicsExtractor` (`>= 26.1`) vs. `GuiGraphics` (`< 26.1`) API split and provides scanline circle/ring/arc/line primitives.
 
-* **Minecraft `< 26.3` (`1.21.1`, `1.21.4`, `26.1`, `26.2`):** Uses **LWJGL GLFW** (`GLFW.glfwGetWindowSize`, `GLFW.glfwGetCursorPos`, `GLFW.glfwSetCursorPos`) with `Window.handle()` (`>= 26.1`) or `Window.getWindow()` (`< 26.1`).
-* **Minecraft `>= 26.3`:** Uses **LWJGL SDL3** (`org.lwjgl.sdl.SDLVideo.SDL_GetWindowSize`, `org.lwjgl.sdl.SDLMouse.SDL_GetMouseState`, `org.lwjgl.sdl.SDLMouse.SDL_WarpMouseInWindow`) with the `SDL_Window*` handle from `Window.handle()`, guarded by Stonecutter `//? if >= 26.3`.
-* All warp calls are wrapped in a safe `try / catch (Throwable ignored)` fallback for strict Wayland compositors that disallow programmatic cursor warping.
+### Fishing Payloads (`FishingPayloads`)
 
-### Dynamic YACL Screen Rebuild (`LifeXpConfigScreen`)
-
-* `ConfigFishingDuelTab` attaches `OptionEventListener.Event.STATE_CHANGE` listeners to `osu.enabled` and `duel.enabled`.
-* Toggling either flag invokes `LifeXpConfigScreen.applyAndRebuild(...)`, which applies pending values on the active `YACLScreen` (captured via `screenInit`), persists `LifeXpConfig.save()`, and schedules a screen rebuild on the same tab so `ConfigFishingTab` physically constructs or omits the `0`, `1`, or `2` anchor sliders immediately.
+| Payload | Direction | Purpose |
+|---------|:---------:|---------|
+| `fishing_start` (`StartPayload`) | S2C | Sends `sessionId`, `seed`, `tierOrdinal`, XP-scaled `catchZone`, `fishSpeed`, `tensionRate`, and `maxDurationMs`. |
+| `fishing_finish` (`FinishPayload`) | C2S | Reports `sessionId`, `caught`, `perfect`, `elapsedMs`, `strikesLanded`, and `strikesMissed`. |
+| `fishing_result` (`ResultPayload`) | S2C | Authoritative outcome, strikes landed, XP gained/lost, caught summary, and `bonusDrop` flag for the result card. |
+| `fishing_abort_c2s` / `fishing_abort_s2c` | C2S / S2C | Clean cancellation on `ESC`, damage (`abortOnDamage`), rod switch, water loss, or timeout. |
 

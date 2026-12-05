@@ -1,12 +1,12 @@
 🌐 **Язык:** [English](Developer-Internals) | [Русский](Developer-Internals-ru) | [Türkçe](Developer-Internals-tr) · [← Главная Вики](Home-ru)
 
-# Внутреннее устройство LIFE-XP 1.6.4 (для разработчиков)
+# Внутреннее устройство LIFE-XP 1.6.5 (для разработчиков)
 
 > Статус: внутренний технический справочник разработчика  
-> Область охвата: мультизагрузчиковая архитектура, конвейер Stonecutter, миксины, сетевой протокол, ритм-рыбалка и жизненный цикл атрибутов  
+> Область охвата: мультизагрузчиковая архитектура, конвейер Stonecutter, миксины, сетевой протокол, мини-игра рыбалки и жизненный цикл атрибутов  
 > Базовая среда: Minecraft 1.21.1–26.3, Java 21 / Java 25, Architectury Loom + Stonecutter
 
-Этот документ описывает внутреннюю инженерную архитектуру и конвейеры инъекций байткода, лежащие в основе **LIFE-XP Challenge** версии 1.6.4. Он предназначен для контрибьюторов и мейнтейнеров, работающих над кроссплатформенными функциями, сетевыми пакетами, режимами ритм-рыбалки или расчётом атрибутов.
+Этот документ описывает внутреннюю инженерную архитектуру и конвейеры инъекций байткода, лежащие в основе **LIFE-XP Challenge** версии 1.6.5. Он предназначен для контрибьюторов и мейнтейнеров, работающих над кроссплатформенными функциями, сетевыми пакетами, механикой рыбалки или расчётом атрибутов.
 
 ---
 
@@ -19,25 +19,18 @@ LIFE-XP-Challenge-Architectury/
 ├── common/             # 95% кодовой базы: сущности, сервисы, миксины, предметы, конфиг, рыбалка, GUI
 │   └── src/main/java/com/hs1n/lifeXp_challenge/
 │       ├── client/
-│       │   ├── config/     # 5 вкладок YACL v3: LifeXpConfigScreen (живая перестройка),
-│       │   │               # ConfigPresetsGeneralTab, ConfigAttributesTab,
-│       │   │               # ConfigFishingTab (динамические якоря 0–100%), ConfigFishingDuelTab
-│       │   ├── fishing/    # ActiveFishingScreen, ClientFishingScreenFactory, FishingDrawCanvas,
-│       │   │   │           # FishingMinigameScreen, OsuFishingScreen, DuelFishingScreen
-│       │   │   ├── piano/  # PianoBoardRenderer
-│       │   │   ├── osu/    # OsuArenaRenderer, OsuSessionController, OsuPalette
-│       │   │   └── duel/   # DuelEdgeBandRenderer, DuelEffectsRenderer, DuelHudRenderer, DuelSessionController
+│       │   ├── config/     # 4 вкладки YACL v3: LifeXpConfigScreen, ConfigPresetsGeneralTab,
+│       │   │               # ConfigAttributesTab, ConfigFishingTab
+│       │   ├── fishing/    # FishingScreen, ReelController, FishingDrawCanvas
 │       │   ├── gui/        # SingleplayerPresetScreen и PresetSelectionScreen
 │       │   └── hud/        # LifeXpHudOverlay
 │       ├── command/        # Команды Brigadier (/lifexp)
-│       ├── config/         # LifeXpConfig, FishingMinigameConfig, LifeXpPresets, AttributeConfigNode
-│       │   └── fishing/    # FishingConfigCodec (v1–v5), FishingConfigDefaults, OsuSectionConfig, DuelSectionConfig
+│       ├── config/         # LifeXpConfig, FishingConfig, LifeXpPresets, AttributeConfigNode
 │       ├── data/           # LifeXpGlobalData (пресеты мира и Dual-Key Identity Linking)
-│       ├── fishing/        # FishingMinigameService, FishingModeRegistry, обработчики и генераторы Piano/Osu/Duel
-│       │   └── session/    # FishingSession, FishingLootHelper, FishingRewardDistributor, FishingSessionTickValidator
+│       ├── fishing/        # FishingManager, FishingSession, FishingLoot, FishingCatchTier
 │       ├── item/           # Пузырёк Жизни, Динамический пузырёк опыта, Ядро Щита
 │       ├── mixin/          # SpongePowered Mixins (включая FishingHookMixin)
-│       ├── network/        # Обработчики пакетов S2C / C2S (LifeXpNetworking и FishingMinigamePayloads)
+│       ├── network/        # Обработчики пакетов S2C / C2S (LifeXpNetworking и FishingPayloads)
 │       ├── registry/       # Architectury DeferredRegisters
 │       ├── service/        # PresetManager, Attribute, DeathTax, KillStreak, XpShield, XpHarvester и др.
 │       └── util/           # O(1) вычисления уровней и очков XP
@@ -171,29 +164,26 @@ ClientGuiEvent.RENDER_HUD.register((guiGraphics, deltaTracker) -> {
 
 ---
 
-## 7. Архитектура ритм-рыбалки и удержание курсора
+## 7. Архитектура мини-игры рыбалки
 
-### Серверно-авторитарный выбор режима (`ModeWeightPair` и `FishingModeRegistry`)
+### Серверный цикл сессии (`FishingManager`, `FishingSession`, `FishingLoot`)
 
-* **`FishingMinigameService.tryStartMinigame`** считывает живой `LifeXpConfig.INSTANCE.getFishing()` (`volatile` экземпляр/флаги/веса для видимости между потоками клиента и интегрированного сервера), заранее разыгрывает ванильный лут через `FishingLootHelper` и детерминированно выбирает режим с помощью `FishingConfigDefaults.selectModeForCatch`.
-* **`ModeWeightPair.resolveEffective(osuEnabled, duelEnabled)`** отображает сохранённые в JSON веса (`piano`, `osu_circles`, `duel`) на нормализованную шкалу якорей `0–100%`:
-  * `!osu && !duel` → `(100, 0, 0)` (0 якорей)
-  * `osu && !duel` → `(split1, 100 - split1, 0)` (1 якорь)
-  * `!osu && duel` → `(split1, 0, 100 - split1)` (1 якорь)
-  * `osu && duel` → `(split1, split2 - split1, 100 - split2)` (2 связанных якоря, `0 <= split1 <= split2 <= 100`)
-  * Когда эффективный `piano == 0%`, `selectModeForCatch` гарантирует активный дополнительный режим и никогда не откатывается к `PIANO`.
-* **`FishingModeRegistry`** сопоставляет каждый `FishingMinigameMode` (`PIANO`, `OSU_CIRCLES`, `DUEL`) с серверным `FishingModeHandler`; **`ClientFishingScreenFactory`** сопоставляет входящий `StartFishingMinigamePayload.modeId()` с `FishingMinigameScreen`, `OsuFishingScreen` или `DuelFishingScreen` (безопасно прерывая сессию при неизвестном режиме).
+* **`FishingHookMixin`** перехватывает `FishingHook.retrieve` (и `catchingFish` при включённом `autoStartOnBite`), вызывая `FishingManager.tryStart(...)`. Пока сессия активна, `FishingHookMixin.tick` фиксирует поплавок в точке `FishingSession.hookAnchor` и обнуляет скорость, чтобы течение не обрывало ловлю.
+* **`FishingLoot.rollLoot`** заранее разыгрывает ванильную таблицу `BuiltInLootTables.FISHING` (сохраняя *Везучего рыбака*, *Приманку*, открытую воду и `AnomalyAnglerCondition`), а `FishingLoot.classifyTier` относит улов к тиру `FishingCatchTier` (`JUNK`, `COMMON_FISH`, `TREASURE`, `RARE`). Если `tier == JUNK && cfg.isSkipJunk()`, вызывается `FishingLoot.deliverVanillaCatch` без открытия мини-игры.
+* **`FishingManager.tickServer`** выполняется каждый тик сервера (`TickEvent.SERVER_POST`) и контролирует состояние игрока/режима игры, дистанцию до поплавка (`<= 32` блоков), мягкий допуск воды (`waterLostGraceTicks`, по умолчанию `20`), наличие удочки в исходной руке/слоте хотбара и таймаут сессии (`maxDurationMs + 8000ms`).
+* **`FishingManager.handleFinish`** проверяет реальное прошедшее время (`1500ms .. maxDurationMs + 5000ms`), применяет исход `FAIL` / `SUCCESS` / `PERFECT`, разыгрывает бонусный `FISHING_TREASURE` при `PERFECT`, начисляет опыт с флагом `ExperienceSourceHelper.IS_FISHING_XP` для `AdvancementService.addFishingXp`, тратит 1 прочность удочки и отправляет `FishingPayloads.ResultPayload`.
 
-### Удержание курсора в окне клиента (`OsuFishingScreen`)
+### Клиентская симуляция и кросс-версионный рендер (`ReelController`, `FishingScreen`, `FishingDrawCanvas`)
 
-Во время активной сессии `OSU_CIRCLES` (`phase == PLAYING && !controller.isFinished()`) экран `OsuFishingScreen` центрирует курсор при открытии и каждый кадр ограничивает координаты курсора внутри границ игрового окна (`[2, width - 3]` × `[2, height - 3]`), предотвращая вылет курсора на второй монитор в оконном режиме / Wayland / XWayland:
+* **`ReelController`** содержит чистую физику на `System.nanoTime()`: вертикальное движение рыбы по серверному `seed`, инерцию зоны ловли от `Space`, накопление/охлаждение натяжения, периодические рывки с золотой дугой на круговой катушке и проверку подсечки при свежем нажатии `Space` (`onSpaceTap()`).
+* **`FishingScreen`** отрисовывает оверлей без паузы мира (`isPauseScreen() == false`) через `FishingDrawCanvas`, изолирующий различия `GuiGraphicsExtractor` (`>= 26.1`) и `GuiGraphics` (`< 26.1`) и предоставляющий примитивы круга, кольца, дуги и линии.
 
-* **Minecraft `< 26.3` (`1.21.1`, `1.21.4`, `26.1`, `26.2`):** использует **LWJGL GLFW** (`GLFW.glfwGetWindowSize`, `GLFW.glfwGetCursorPos`, `GLFW.glfwSetCursorPos`) с `Window.handle()` (`>= 26.1`) или `Window.getWindow()` (`< 26.1`).
-* **Minecraft `>= 26.3`:** использует **LWJGL SDL3** (`org.lwjgl.sdl.SDLVideo.SDL_GetWindowSize`, `org.lwjgl.sdl.SDLMouse.SDL_GetMouseState`, `org.lwjgl.sdl.SDLMouse.SDL_WarpMouseInWindow`) с дескриптором `SDL_Window*` из `Window.handle()`, защищено директивой Stonecutter `//? if >= 26.3`.
-* Все вызовы перемещения курсора обёрнуты в безопасный `try / catch (Throwable ignored)` для строгих композиторов Wayland, запрещающих программное перемещение курсора.
+### Сетевые пакеты рыбалки (`FishingPayloads`)
 
-### Динамическая перестройка экрана YACL (`LifeXpConfigScreen`)
-
-* `ConfigFishingDuelTab` привязывает слушатели `OptionEventListener.Event.STATE_CHANGE` к флагам `osu.enabled` и `duel.enabled`.
-* Переключение любого из флагов вызывает `LifeXpConfigScreen.applyAndRebuild(...)`, который применяет ожидающие значения в активном `YACLScreen` (перехваченном через `screenInit`), сохраняет `LifeXpConfig.save()` и планирует перестройку экрана на той же вкладке, чтобы `ConfigFishingTab` немедленно физически добавил или убрал `0`, `1` или `2` ползунка якорей.
+| Пакет | Направление | Назначение |
+|-------|:-----------:|------------|
+| `fishing_start` (`StartPayload`) | S2C | Передаёт `sessionId`, `seed`, `tierOrdinal`, масштабированный от XP `catchZone`, `fishSpeed`, `tensionRate` и `maxDurationMs`. |
+| `fishing_finish` (`FinishPayload`) | C2S | Отправляет `sessionId`, `caught`, `perfect`, `elapsedMs`, `strikesLanded` и `strikesMissed`. |
+| `fishing_result` (`ResultPayload`) | S2C | Авторитетный исход, число подсечек, полученный/потерянный XP, список улова и флаг `bonusDrop` для карточки итогов. |
+| `fishing_abort_c2s` / `fishing_abort_s2c` | C2S / S2C | Корректное прерывание при `ESC`, уроне (`abortOnDamage`), смене удочки, потере воды или таймауте. |
 

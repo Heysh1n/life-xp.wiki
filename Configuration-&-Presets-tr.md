@@ -117,25 +117,34 @@ Tab ile otomatik tamamlama desteklenir. Hazır ayar kilidi etkinse ve dünya zat
 
 ## İstemci Ayarları (YACL)
 
-LIFE-XP, **YetAnotherConfigLib (YACL) v3** ile güçlendirilmiş 5 sekmeli bir oyun içi yapılandırma arayüzü içerir (`Hazır Ayarlar`, `Genel`, `Nitelikler`, `Ritim Balıkçılığı` ve `Modlar: osu! ve Düello`). Ekrana şu yollardan erişilebilir:
+LIFE-XP, **YetAnotherConfigLib (YACL) v3** ile güçlendirilmiş 4 sekmeli bir oyun içi yapılandırma arayüzü içerir (`Hazır Ayarlar`, `Genel`, `Nitelikler` ve `Balıkçılık`). Ekrana şu yollardan erişilebilir:
 - **Fabric:** Mod Menu → LIFE-XP Challenge → Yapılandır
 - **NeoForge:** Modlar listesi → LIFE-XP Challenge → Yapılandırma
 
-### Ritim Balıkçılığı Yapılandırması (YACL)
+### Balıkçılık Yapılandırması (YACL)
 
-Ritim balıkçılığı ayarları iki özel YACL sekmesine ayrılmıştır:
+![YACL Yapılandırması: Balıkçılık Sekmesi](https://raw.githubusercontent.com/Heysh1n/life-xp/main/.github/media/fishing_config.gif)
 
-1. **Ritim Balıkçılığı (`ConfigFishingTab`):**
-   - **Genel Balıkçılık Ayarları:** Ana anahtar, Creative izni, başlangıç geri sayımı (`0–10s`), `autoStartOnBite`, şamandıra su kaybı tolerans tick'leri, şerit sayısı (`2–6`), kaydırma hızı, `abortOnDamage` ve nadir av duyuruları.
-   - **Mod Dağılımı (%100):** Genel ayarların hemen altında dinamik bölünme çapası kaydırıcıları (artı `useTierModeWeights` etkinleştirildiğinde açılan kademe bazlı alt grup):
-     - **0 ek mod etkin:** Çapa kaydırıcısı çizilmez — `Piano: 100% (diğer modlar kapalı)` görüntülenir.
-     - **1 ek mod etkin (`osu! Circles` veya `Düello Dansı`):** **Yalnızca 1 çapa kaydırıcısı** çizilir (`0–100%`, adım `5`, örn. `65% (Piano: 65% | osu!: 35%)`).
-     - **Her iki ek mod etkin:** **2 bağlantılı çapa kaydırıcısı** çizilir (`0 <= split1 <= split2 <= 100`, örn. `Piano: X% | osu!: Y% | Duel: Z%`).
-   - **İsabet Pencereleri, Ödüller, Ağ, Ortam Tınıları ve Kademe Desen Ayarları** (`Çöp` varsayılan olarak kapalı).
-2. **Modlar: osu! ve Düello (`ConfigFishingDuelTab`):**
-   - **osu! Circles:** Etkinleştirme anahtarı (`osu.enabled`, varsayılan `true`), yaklaşma halkası süresi, çember yarıçapı, birincil/ikincil tetik tuşları (`Z`/`X`) ve isteğe bağlı `D`/`F` tuş yansıtması.
-   - **Düello Dansı:** Etkinleştirme anahtarı (`duel.enabled`, varsayılan `false`), kademe bazlı aldatmaca oranları, görsel kalibrasyon (`approachMs`, `edgeBandWidthPct`, `minGapMs`, `visualOffsetMs`, `colorblindMode`, `showCenterFish`, `legacyRings = true`) ve yedek yön tuşları.
-   - `osu.enabled` veya `duel.enabled` değiştirildiğinde değişiklikler anında kaydedilir ve **Ritim Balıkçılığı** sekmesindeki dağılım çapalarının hemen görünmesi veya kaybolması için YACL ekranı yerinde yeniden kurulur.
+Tüm balıkçılık mini oyunu ayarları tek bir **Balıkçılık** sekmesinde (`ConfigFishingTab` → `FishingConfig`), üç grup altında toplanır:
+
+| Grup | Ayar | Yapılandırma Anahtarı | Varsayılan | Aralık | Açıklama |
+|------|------|-----------------------|:----------:|:------:|----------|
+| **Genel Balıkçılık** | Balıkçılık Mini Oyununu Aç | `enabled` | `true` | `bool` | Balık vurduğunda anlık çekiş yerine `FishingScreen` açar. |
+| **Genel Balıkçılık** | Vuruşta Otomatik Başlat | `autoStartOnBite` | `false` | `bool` | Balık vurduğu anda Sağ Tık'a basmadan mini oyunu otomatik başlatır. |
+| **Genel Balıkçılık** | Çöp Avları Atla | `skipJunk` | `false` | `bool` | Çöp avları mini oyun açmadan vanilya gibi anında verir. |
+| **Genel Balıkçılık** | Creative / Spectator Modunda İzin Ver | `allowInCreative` | `false` | `bool` | Creative veya Spectator modunda mini oyunu açmaya izin verir. |
+| **Genel Balıkçılık** | Hasarda İptal Et | `abortOnDamage` | `true` | `bool` | Hasar alındığında ekstra XP cezası olmadan avı iptal eder. |
+| **Genel Balıkçılık** | Nadir Avları Duyur | `announceRareCatch` | `false` | `bool` | Nadir av (veya Mükemmel Hazine) yakalandığında sohbete duyuru gönderir. |
+| **Makara ve Gerginlik Dengesi** | Zorluk Çarpanı | `difficultyScale` | `1.0` | `0.5–2.0` | Balık hızını ve misina gerginliği artışını ölçekler. |
+| **Makara ve Gerginlik Dengesi** | Seviye 0 Yakalama Bölgesi | `catchZoneStart` | `0.24` | `0.14–0.50` | Seviye 0'da yakalama bölgesi yükseklik oranı. |
+| **Makara ve Gerginlik Dengesi** | Orta Seviye Yakalama Bölgesi | `catchZoneMid` | `0.30` | `0.16–0.55` | `maxLevel / 2` seviyesinde yakalama bölgesi yükseklik oranı. |
+| **Makara ve Gerginlik Dengesi** | Maks. Seviye Yakalama Bölgesi | `catchZoneEnd` | `0.38` | `0.18–0.60` | `maxLevel` seviyesinde yakalama bölgesi yükseklik oranı. |
+| **XP ve Bonus Ganimet** | Temel Av XP | `baseCatchXp` | `6` | `0–200` | Her başarılı av için temel XP (başarılı tasma başına `+2`, en fazla 5). |
+| **XP ve Bonus Ganimet** | Perfect Bonus XP | `perfectBonusXp` | `20` | `0–500` | **Mükemmel** av için verilen ekstra XP. |
+| **XP ve Bonus Ganimet** | Kaçırmada XP Kaybı | `xpLossOnFail` | `10` | `0–200` | Misina koptuğunda veya süre dolduğunda düşülen XP (asla 0 altına inmez). |
+| **XP ve Bonus Ganimet** | Perfect Ekstra Ganimet Şansı | `perfectBonusDropChance` | `0.85` | `0.0–1.0` | **Mükemmel** avda ekstra `FISHING_TREASURE` drobu olasılığı. |
+
+> **Yalnızca JSON ayarı:** `waterLostGraceTicks` (varsayılan `20`, aralık `1–200`), oturum iptal edilmeden önce şamandıranın art arda kaç tick su dışında kalabileceğini belirler.
 
 ### Mevcut İstemci Anahtarları
 
@@ -181,25 +190,21 @@ Tam yapılandırma dosyası ilk başlatmada otomatik olarak `config/life_xp_chal
     // ... 14 nitelik daha
   },
   "fishing": {
-    "configVersion": 5,
     "enabled": true,
-    "startCountdownSec": 3,
+    "allowInCreative": false,
     "autoStartOnBite": false,
-    "modeWeights": {
-      "piano": 65,
-      "osu_circles": 35,
-      "duel": 0
-    },
-    "useTierModeWeights": false,
-    "osu": {
-      "enabled": true,
-      "approachMs": 1000,
-      "circleRadiusPx": 22
-    },
-    "duel": {
-      "enabled": false,
-      "legacyRings": true
-    }
+    "skipJunk": false,
+    "abortOnDamage": true,
+    "announceRareCatch": false,
+    "catchZoneStart": 0.24,
+    "catchZoneMid": 0.30,
+    "catchZoneEnd": 0.38,
+    "difficultyScale": 1.0,
+    "perfectBonusDropChance": 0.85,
+    "baseCatchXp": 6,
+    "perfectBonusXp": 20,
+    "xpLossOnFail": 10,
+    "waterLostGraceTicks": 20
   }
 }
 ```

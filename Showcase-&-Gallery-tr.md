@@ -2,27 +2,15 @@
 
 # 📸 Vitrin ve Galeri
 
-**LIFE-XP Challenge** oynanışı, ritim balıkçılığı mini oyunları, XP Hasatçısı mekanikleri, ilerleme ölçeklemesi ve YACL v3 yapılandırma ekranlarının eksiksiz görsel galerisi.
+**LIFE-XP Challenge** oynanışı, makara ve gerginlik balıkçılığı mini oyunu, XP Hasatçısı mekanikleri, ilerleme ölçeklemesi ve YACL v3 yapılandırma ekranlarının eksiksiz görsel galerisi.
 
 ---
 
-## 1. Ritim Balıkçılığı Mini Oyunları
+## 1. Makara ve Gerginlik Balıkçılığı
 
-### osu! Hit Circles Modu
-![Ritim Balıkçılığı: osu! Hit Circles modu](https://raw.githubusercontent.com/Heysh1n/life-xp/main/.github/media/fishing-osu.gif)
-*Ritim Balıkçılığı: osu! Hit Circles modu — daralan yaklaşma halkaları, kombo numaralandırması, takip noktaları ve pencere içi imleç sınırlaması içeren deterministik vuruş çemberleri.*
-
-### Piyano Şeritleri Modu
-![Ritim Balıkçılığı: Piyano şeritleri modu](https://raw.githubusercontent.com/Heysh1n/life-xp/main/.github/media/fishing-piano.gif)
-*Ritim Balıkçılığı: Piyano şeritleri modu — 2–6 değiştirilebilir şerit boyunca yukarıdan düşen klasik nota küreleri.*
-
-### Düello Dansı Modu
-![Ritim Balıkçılığı: Düello Dansı modu](https://raw.githubusercontent.com/Heysh1n/life-xp/main/.github/media/fishing-duel.gif)
-*Ritim Balıkçılığı: Düello Dansı modu — yarı saydam kenar bantları ve klasik merkez halkaları içeren isteğe bağlı 4 yönlü savuşturma ve aldatmaca mini oyunu.*
-
-### Sonuç ve Kombo Çarpanı Ekranı
-![Ritim Balıkçılığı: Sonuç ve Kombo Çarpanı ekranı](https://raw.githubusercontent.com/Heysh1n/life-xp/main/.github/media/fishing-result.png)
-*Ritim Balıkçılığı: Sonuç ve Kombo Çarpanı ekranı — sunucu yetkili derecelendirme, isabet dağılımı, XP bahisleri ve Mükemmel bonus ödülleri.*
+### Dairesel Makara, Derinlik Çubuğu ve `Space` Tasmaları
+![Balıkçılık Mini Oyunu: Dairesel Makara ve Misina Gerginliği](https://raw.githubusercontent.com/Heysh1n/life-xp/main/.github/media/fishing_minigame.gif)
+*Balıkçılık Mini Oyunu — dikey derinlik/yakalama bölgesi çubuğu, misina gerginlik göstergesi, balık hamlelerinde altın `Space` tasma yaylı dairesel makara ve av sonu sonuç kartı içeren duraklatmasız `FishingScreen`.*
 
 ---
 
@@ -52,11 +40,6 @@
 ![Dünyaya Bağlı Hazır Ayar Seçim Ekranı](https://raw.githubusercontent.com/Heysh1n/life-xp/main/.github/media/ui-preset-select.png)
 *Dünyaya Bağlı Hazır Ayar Seçim Ekranı — tek oyunculu önerisi (`Vanilla+`) ve tam zorluk hazır ayar karuseli.*
 
-### YACL Yapılandırması: Dinamik Mod Çapaları (0–100%)
-![YACL Yapılandırması: Dinamik Mod Çapaları (0–100%)](https://raw.githubusercontent.com/Heysh1n/life-xp/main/.github/media/ui-config-anchors.png)
-*YACL Yapılandırması: Dinamik Mod Çapaları (0–100%) — Ritim Balıkçılığı sekmesinde tek ölçekli mod dağılımı (aktif modlara bağlı olarak `0`, `1` veya `2` bağlantılı çapa).*
-
-### YACL Yapılandırması: osu! Circles ve Düello Ayarları
-![YACL Yapılandırması: osu! Circles ve Düello Ayarları](https://raw.githubusercontent.com/Heysh1n/life-xp/main/.github/media/ui-config-modes.png)
-*YACL Yapılandırması: osu! Circles ve Düello Ayarları — anında çapa yeniden kurulumu ile mod anahtarları ve mod bazlı oynanış/görsel kalibrasyonu.*
-
+### YACL Yapılandırması: Balıkçılık Sekmesi
+![YACL Yapılandırması: Balıkçılık Sekmesi](https://raw.githubusercontent.com/Heysh1n/life-xp/main/.github/media/fishing_config.gif)
+*YACL Yapılandırması: Balıkçılık Sekmesi (`ConfigFishingTab`) — genel anahtarlar (`enabled`, `autoStartOnBite`, `skipJunk`, `abortOnDamage`), makara/gerginlik dengesi, XP ölçekli yakalama bölgesi ve XP/Mükemmel bonus ganimet ödülleri.*
